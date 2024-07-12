@@ -1,0 +1,17 @@
+import 'package:flutter/material.dart';
+
+class AddPaymentMethodsPage extends StatelessWidget {
+  const AddPaymentMethodsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(),
+        body: Column(
+          children: [],
+        ),
+      ),
+    );
+  }
+}
