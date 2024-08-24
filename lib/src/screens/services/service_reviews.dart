@@ -1,7 +1,6 @@
 import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
-import 'package:beauty_connect_customer/src/screens/screens.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:beauty_connect_customer/src/widgets/reusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_svg/svg.dart';

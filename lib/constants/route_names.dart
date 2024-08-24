@@ -12,12 +12,20 @@ class RouteNames {
   static const String serviceReviewsPage = 'serviceReviewsPage';
   static const String serviceBookingPage = 'serviceBookingPage';
   static const String serviceCheckoutPage = 'serviceCheckoutPage';
-  static const paymentMethods = 'paymentMethods';
-  static const myReviewsPage = 'myReviewsPage';
-  static const settingsPage = 'settingsPage';
-  static const feedbackSupportPage = 'feedbackSupportPage';
-  static const myProfile = 'myProfile';
-  static const personalDetailsPage = 'personalDetailsPages';
-
+  static const String paymentMethods = 'paymentMethods';
+  static const String myReviewsPage = 'personalReviews';
+  static const String activitiesPage = 'activitiesPage';
+  static const String settingsPage = 'settingsPage';
+  static const String feedbackSupportPage = 'feedbackSupportPage';
+  static const String myProfile = 'myProfile';
+  static const String personalDetailsPage = 'personalDetailsPages';
+  static const String checkoutPage = 'checkoutPage';
+  static const String editProfilePage = 'editProfilePage';
+  static const String searchResult = 'searchResult';
   static const String serviceBookingSuccessPage = 'serviceBookingSuccessPage';
+  static const String codeVerification = 'codeVerification';
+  static const String resetPassword = 'resetPassword';
+  static const String changePassword = 'changePassword';
+  static const String cardsListing = 'cards-listing';
+  static const String chatPage = 'chatPage';
 }

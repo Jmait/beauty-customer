@@ -2,12 +2,10 @@ import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
 import 'package:beauty_connect_customer/core/viewModels/page_navigation_vm.dart';
 import 'package:beauty_connect_customer/src/screens/activity/appointment.dart';
-import 'package:beauty_connect_customer/src/screens/chats/contacts.dart';
+import 'package:beauty_connect_customer/src/screens/home/chats/contacts.dart';
 import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:beauty_connect_customer/src/screens/search/search_page.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 
@@ -102,7 +100,7 @@ class BottomNavBarIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
       child: Stack(
         alignment: AlignmentDirectional.bottomCenter,

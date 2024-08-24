@@ -136,7 +136,7 @@ class SecondProductIntroductionPage extends StatelessWidget {
                       const SizedBox(
                         height: 54,
                       ),
-                      const Column(
+                      Column(
                         children: [
                           SizedBox(
                             width: 272,
@@ -144,13 +144,13 @@ class SecondProductIntroductionPage extends StatelessWidget {
                             child: Text(
                               'The easiest way to get pay',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: GlobalStyles.pSize20.copyWith(
                                 fontSize: 21,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 16,
                           ),
                           SizedBox(
@@ -159,7 +159,7 @@ class SecondProductIntroductionPage extends StatelessWidget {
                             child: Text(
                               'Easy appointment managemnt tools and celndar with notifications',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 16),
+                              style: GlobalStyles.pSize16,
                             ),
                           ),
                         ],
@@ -241,14 +241,20 @@ class SecondProductIntroductionPage extends StatelessWidget {
           const SizedBox(
             height: 60,
           ),
-          PrimaryButton(
-              onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  RouteNames.onboardingPage3,
-                );
-              },
-              label: 'Next'),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: 16.0,
+              right: 16.0,
+            ),
+            child: PrimaryButton(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    RouteNames.onboardingPage3,
+                  );
+                },
+                label: 'Next'),
+          ),
         ],
       ),
     ));

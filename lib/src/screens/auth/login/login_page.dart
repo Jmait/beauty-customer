@@ -4,8 +4,10 @@ import 'package:beauty_connect_customer/core/model/auth/auth_model.dart';
 import 'package:beauty_connect_customer/core/network/network_error.dart';
 import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
+
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:beauty_connect_customer/src/widgets/forms.dart';
+import 'package:beauty_connect_customer/src/widgets/toast.dart';
 import 'package:flutter/material.dart';
 
 class LoginPage extends StatelessWidget {
@@ -13,8 +15,8 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String? _email;
-    String? _password;
+    String? email;
+    String? password;
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(),
@@ -50,7 +52,9 @@ class LoginPage extends StatelessWidget {
                           GestureDetector(
                             onTap: () {
                               Navigator.pushNamed(
-                                  context, RouteNames.signuPage);
+                                context,
+                                RouteNames.signuPage,
+                              );
                             },
                             child: Text(
                               'Sign up',
@@ -68,7 +72,7 @@ class LoginPage extends StatelessWidget {
                   ),
                   PrimaryFormField(
                     onChanged: (v) {
-                      _email = v;
+                      email = v;
                     },
                     hintText: 'Email Address',
                   ),
@@ -78,7 +82,7 @@ class LoginPage extends StatelessWidget {
                   PrimaryFormField(
                     isObscure: true,
                     onChanged: (v) {
-                      _password = v;
+                      password = v;
                     },
                     hintText: 'Password',
                   ),
@@ -108,45 +112,68 @@ class LoginPage extends StatelessWidget {
                     ),
                     child: PrimaryButton(
                       onPressed: () async {
-                        ApiResponse m = await model.login(
-                          LoginRequestBody(
-                            email: _email,
-                            password: _password,
-                          ),
-                        );
-                        if (m.statusCode == 0 && context.mounted) {
-                          Navigator.pushNamed(
+                        if (email?.contains('@') == false || email == null) {
+                          ToastUtil.showToast(
                             context,
-                            RouteNames.homePage,
+                            'Please enter a valid email',
+                          );
+                          return;
+                        }
+                        if (password == null ||
+                            password!.isEmpty ||
+                            password!.length < 6) {
+                          ToastUtil.showToast(
+                            context,
+                            'Password can not less than 6 characters',
                           );
                         } else {
-                          print(m.message);
+                          ApiResponse m = await model.login(
+                            LoginRequestBody(
+                              email: email!.trim(),
+                              password: password!.trim(),
+                            ),
+                          );
+                          if (m.statusCode == 0 && context.mounted) {
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              RouteNames.homePage,
+                              (Route<dynamic> route) =>
+                                  false, // Removes all previous routes
+                            );
+                          } else {
+                            if (context.mounted) {
+                              ToastUtil.showToast(
+                                context,
+                                '${m.message}',
+                              );
+                            }
+                          }
                         }
                       },
-                      label: 'Continue',
+                      label: model.isBusy ? 'Please wait...' : 'Continue',
                     ),
                   ),
                   const SizedBox(
                     height: 80,
                   ),
-                  Text(
-                    'No account Yet?',
-                    style: GlobalStyles.pSize16.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 16,
-                  ),
-                  GestureDetector(
-                    onTap: () {},
-                    child: Text(
-                      'Sign up as customer',
-                      style: GlobalStyles.pSize16.copyWith(
-                        color: GlobalStyles.primaryColorOne,
-                      ),
-                    ),
-                  )
+                  // Text(
+                  //   'No account Yet?',
+                  //   style: GlobalStyles.pSize16.copyWith(
+                  //     fontWeight: FontWeight.w700,
+                  //   ),
+                  // ),
+                  // const SizedBox(
+                  //   height: 16,
+                  // ),
+                  // GestureDetector(
+                  //   onTap: () {},
+                  //   child: Text(
+                  //     'Sign up as customer',
+                  //     style: GlobalStyles.pSize16.copyWith(
+                  //       color: GlobalStyles.primaryColorOne,
+                  //     ),
+                  //   ),
+                  // )
                 ],
               ),
             );

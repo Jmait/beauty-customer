@@ -123,10 +123,12 @@ class PrimaryFormWithLabel extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.hintText,
+    this.controller,
   });
   final String label;
   final Function(String)? onChanged;
   final String? hintText;
+  final TextEditingController? controller;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -144,6 +146,7 @@ class PrimaryFormWithLabel extends StatelessWidget {
         PrimaryFormField(
           onChanged: onChanged,
           hintText: hintText,
+          controller: controller,
         ),
       ],
     );

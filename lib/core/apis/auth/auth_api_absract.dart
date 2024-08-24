@@ -4,7 +4,7 @@ abstract class AuthApiAbsctract {
   Future signup(SignupRequestBody bogy);
   Future login(LoginRequestBody body);
   Future emailExist();
-  Future userActivities();
+  Future userActivities(String status);
   Future profile();
   Future deleteProfile();
 }

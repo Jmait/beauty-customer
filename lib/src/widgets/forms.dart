@@ -6,14 +6,22 @@ import 'package:flutter/material.dart';
 class CodeVerificationForm extends StatelessWidget {
   const CodeVerificationForm({
     super.key,
+    this.onChanged,
+    this.focusNode,
+    this.controller,
   });
-
+  final Function(String)? onChanged;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 80,
       width: 87,
       child: TextFormField(
+        onChanged: onChanged,
+        focusNode: focusNode,
+        controller: controller,
         keyboardType: TextInputType.number,
         decoration: InputDecoration(
           filled: true,
@@ -36,12 +44,14 @@ class PrimaryFormField extends StatelessWidget {
     this.hintText,
     this.suffixIcon,
     this.prefixIcon,
+    this.controller,
   });
   final Function(String)? onChanged;
   final String? hintText;
   final bool isObscure;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
+  final TextEditingController? controller;
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -50,6 +60,7 @@ class PrimaryFormField extends StatelessWidget {
       child: TextFormField(
         onChanged: onChanged,
         obscureText: isObscure,
+        controller: controller,
         decoration: InputDecoration(
           suffixIcon: suffixIcon,
           prefixIcon: prefixIcon,

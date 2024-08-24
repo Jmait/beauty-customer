@@ -127,5 +127,8 @@ class ApiError {
 class ApiResponse {
   String? message;
   int statusCode = 0;
-  ApiResponse({this.message, this.statusCode = 0});
+  Map<String?, dynamic>? data;
+  bool? isSuccess = false;
+  ApiResponse(
+      {this.message, this.statusCode = 0, this.isSuccess = false, this.data});
 }

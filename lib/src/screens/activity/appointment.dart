@@ -1,67 +1,175 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
+import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
+import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
+import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/svg.dart';
 
-class AppointmentPage extends StatelessWidget {
+import 'package:flutter/material.dart';
+
+import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
+
+class AppointmentPage extends StatefulWidget {
   const AppointmentPage({super.key});
+
+  @override
+  State<AppointmentPage> createState() => _AppointmentPageState();
+}
+
+class _AppointmentPageState extends State<AppointmentPage> {
+  late PageController _controller;
+
+  @override
+  void initState() {
+    _controller = PageController(initialPage: 0);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 40.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, RouteNames.myProfile);
-                },
-                child: Align(
-                  alignment: AlignmentDirectional.topEnd,
-                  child: SvgPicture.asset(
-                    SvgIcons.profileCircle,
+        body: BaseViewModel<ActivitiesVm>(builder: (context, aVm, child) {
+          return Padding(
+            padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 40.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamed(context, RouteNames.myProfile);
+                  },
+                  child: globalImageUrl != null
+                      ? Align(
+                          alignment: AlignmentDirectional.topEnd,
+                          child: ProfileImage(
+                            imageUrl: globalImageUrl,
+                          ),
+                        )
+                      : SvgPicture.asset(
+                          SvgIcons.profileCircle,
+                        ),
+                ),
+                const SizedBox(
+                  height: 16,
+                ),
+                Text(
+                  'Appointments',
+                  style: GlobalStyles.h25.copyWith(
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Text(
-                'Activity',
-                style: GlobalStyles.h25.copyWith(
-                  fontWeight: FontWeight.w400,
+                const SizedBox(
+                  height: 32,
                 ),
+                Container(
+                  height: 72,
+                  width: 450,
+                  // padding: EdgeInsets.only(left: 2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40),
+                    color: const Color(0xFFE6E7E6),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(children: [
+                      AppointmentStatusSwipe(
+                        statusText: 'Upcoming',
+                        onTap: () {
+                          aVm.setCurrentPage(0);
+                          _controller.animateToPage(
+                            0,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          );
+                        },
+                        isCurrent: aVm.currentPage == 0 ? true : false,
+                      ),
+                      AppointmentStatusSwipe(
+                        statusText: 'Finished',
+                        onTap: () {
+                          aVm.setCurrentPage(1);
+                          _controller.animateToPage(
+                            1,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          );
+                        },
+                        isCurrent: aVm.currentPage == 1 ? true : false,
+                      ),
+                      AppointmentStatusSwipe(
+                        onTap: () {
+                          aVm.setCurrentPage(2);
+                          _controller.animateToPage(
+                            2,
+                            duration: const Duration(
+                              milliseconds: 300,
+                            ),
+                            curve: Curves.easeInOut,
+                          );
+                        },
+                        statusText: 'Canceled',
+                        isCurrent: aVm.currentPage == 2 ? true : false,
+                      ),
+                    ]),
+                  ),
+                ),
+                const SizedBox(
+                  height: 40,
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _controller,
+                    onPageChanged: (v) {
+                      aVm.setCurrentPage(v);
+                    },
+                    children: [
+                      userAppointments('PENDING'),
+                      userAppointments('FINISHED'),
+                      userAppointments('CANCELED'),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class AppointmentStatusSwipe extends StatelessWidget {
+  const AppointmentStatusSwipe(
+      {super.key,
+      required this.statusText,
+      required this.isCurrent,
+      this.onTap});
+  final String statusText;
+  final bool isCurrent;
+  final Function()? onTap;
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 50,
+          width: 119,
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(40),
+              color: isCurrent
+                  ? const Color(0xFF031624)
+                  : const Color(0xFFE6E7E6)),
+          child: Center(
+            child: Text(
+              statusText,
+              style: GlobalStyles.pSize16.copyWith(
+                color: isCurrent ? Colors.white : const Color(0xFF4A4A4A),
               ),
-              const SizedBox(
-                height: 80,
-              ),
-              //  const   Expanded(
-              //       child: SingleChildScrollView(
-              //           child: const AppointmentEmptyStateCard()),
-              //     ),
-              Expanded(
-                child: ListView.builder(itemBuilder: (_, i) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16.0),
-                    child: AppointmentCard(
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          RouteNames.appointmentDetails,
-                        );
-                      },
-                      status: 'Confirmed',
-                    ),
-                  );
-                }),
-              )
-            ],
+            ),
           ),
         ),
       ),
@@ -70,10 +178,22 @@ class AppointmentPage extends StatelessWidget {
 }
 
 class AppointmentCard extends StatelessWidget {
-  const AppointmentCard({super.key, required this.status, this.onTap});
+  const AppointmentCard(
+      {super.key,
+      this.businessName,
+      required this.status,
+      this.month,
+      this.onTap,
+      this.day,
+      this.time,
+      this.serviceName});
   final Function()? onTap;
   final String status;
-
+  final String? time;
+  final String? serviceName;
+  final String? businessName;
+  final String? month;
+  final String? day;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -91,12 +211,20 @@ class AppointmentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  color: const Color(0xFFE0FCDB),
+                  color: status == 'PENDING'
+                      ? const Color(0xFFE0FCDB)
+                      : status == 'FINISHED'
+                          ? const Color(0xFF3F403F)
+                          : const Color(0xFF840B0B),
                   child: Text(
                     status,
                     style: GlobalStyles.pSize12.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF247117),
+                      color: status == 'PENDING'
+                          ? const Color(0xFF247117)
+                          : status == 'FINISHED'
+                              ? const Color(0xFFE7E7E7)
+                              : const Color(0xFFFFCECE),
                     ),
                   ),
                 ),
@@ -104,7 +232,7 @@ class AppointmentCard extends StatelessWidget {
                   height: 16,
                 ),
                 Text(
-                  'Full Body Wax',
+                  '$serviceName',
                   style: GlobalStyles.pSize16.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -116,7 +244,7 @@ class AppointmentCard extends StatelessWidget {
                   height: 21,
                   width: 174,
                   child: Text(
-                    'Desire Spa and masssage',
+                    '$businessName',
                     style: GlobalStyles.pSize16,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -126,23 +254,25 @@ class AppointmentCard extends StatelessWidget {
             const Expanded(child: SizedBox()),
             Column(
               children: [
-                Text(
-                  'September',
-                  style: GlobalStyles.pSize16,
+                Flexible(
+                  child: Text(
+                    '$month',
+                    style: GlobalStyles.pSize16,
+                  ),
                 ),
-                const SizedBox(
-                  height: 16.0,
-                ),
-                Text(
-                  '30',
-                  style: GlobalStyles.pSize16.copyWith(
-                    fontWeight: FontWeight.w500,
+                Flexible(
+                  child: Text(
+                    '$day',
+                    style: GlobalStyles.pSize16.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 24,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4.0),
                 Flexible(
                     child: Text(
-                  '8:00AM',
+                  '$time',
                   style: GlobalStyles.pSize16,
                 ))
               ],
@@ -199,4 +329,54 @@ class AppointmentEmptyStateCard extends StatelessWidget {
       ],
     );
   }
+}
+
+Widget userAppointments(String status) {
+  return BaseViewModel<ActivitiesVm>(onModelReady: (model) {
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      model.userActivities(status);
+    });
+  }, builder: (context, model, child) {
+    if (model.isBusy) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+    if (model.activitiesList!.isEmpty) {
+      return const SingleChildScrollView(
+        child: AppointmentEmptyStateCard(),
+      );
+    }
+    return SizedBox(
+      height: MediaQuery.of(context).size.height,
+      child: ListView.builder(
+          itemCount: model.activitiesList!.length,
+          itemBuilder: (_, i) {
+            final activity = model.activitiesList?[i];
+            String dateString = '${activity?.startTime}';
+            DateTime dateTime = DateTime.parse(dateString);
+
+            String dayName = DateFormat('dd').format(dateTime);
+            String month = DateFormat('MMMM').format(dateTime);
+            String time = DateFormat('h:mm a').format(dateTime);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 16.0),
+              child: AppointmentCard(
+                time: time,
+                month: month,
+                serviceName: activity?.service!.name,
+                day: dayName,
+                businessName: activity?.business?.name,
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    RouteNames.appointmentDetails,
+                  );
+                },
+                status: '${activity?.status}',
+              ),
+            );
+          }),
+    );
+  });
 }

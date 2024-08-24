@@ -1,13 +1,13 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
-import 'package:beauty_connect_customer/constants/svg_icons.dart';
+import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
+import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
+import 'package:beauty_connect_customer/core/viewModels/services_vm/service_api_vm.dart';
 import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:beauty_connect_customer/src/widgets/forms.dart';
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/svg.dart';
 
 class SearchPage extends StatelessWidget {
   const SearchPage({super.key});
@@ -31,8 +31,8 @@ class SearchPage extends StatelessWidget {
                 },
                 child: Align(
                   alignment: AlignmentDirectional.topEnd,
-                  child: SvgPicture.asset(
-                    SvgIcons.profileCircle,
+                  child: ProfileImage(
+                    imageUrl: globalImageUrl,
                   ),
                 ),
               ),
@@ -60,7 +60,7 @@ class SearchPage extends StatelessWidget {
               ),
               PrimaryFormField(
                 onChanged: (v) {},
-                prefixIcon: Icon(
+                prefixIcon: const Icon(
                   Icons.location_on_outlined,
                   size: 20.0,
                 ),
@@ -69,7 +69,14 @@ class SearchPage extends StatelessWidget {
               const SizedBox(
                 height: 16.0,
               ),
-              PrimaryButton(onPressed: () {}, label: 'Search Beauty Connect'),
+              PrimaryButton(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      RouteNames.searchResult,
+                    );
+                  },
+                  label: 'Search Beauty Connect'),
               const SizedBox(
                 height: 64.0,
               ),
@@ -83,7 +90,16 @@ class SearchPage extends StatelessWidget {
               const SizedBox(
                 height: 16.0,
               ),
-              const CategoriesListing()
+              BaseViewModel<ServiceApiVm>(
+                  onModelReady: (model) => model.getServiceCategories(),
+                  builder: (context, model, child) {
+                    if (model.isBusy) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return CategoriesListing(
+                      serviceData: model.serviceCategoryData,
+                    );
+                  })
             ],
           ),
         ),

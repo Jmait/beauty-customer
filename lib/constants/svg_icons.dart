@@ -32,7 +32,15 @@ class SvgIcons {
   static String star = 'assets/icons/star.svg';
   static String passwordCheck = 'assets/icons/password-check.svg';
   static String trash = 'assets/icons/trash.svg';
+  static String trashWhite = 'assets/icons/trashWhite.svg';
+  static String trashGrey = 'assets/icons/trashgrey.svg';
   static String close = 'assets/icons/close.svg';
+  static String noRating = 'assets/icons/no-rating.svg';
+  static String export = 'assets/icons/export.svg';
   static String dangerAlert = 'assets/icons/information.svg';
+  static String noCards = 'assets/icons/noCard.svg';
+  static String routeSquare = 'assets/icons/route-square.svg';
+  static String visaBrand = 'assets/icons/visa.svg';
+  static String mastercardBrand = 'assets/icons/mastercardWhite.svg';
   static String closeNoBackground = 'assets/icons/close_no_background.svg';
 }

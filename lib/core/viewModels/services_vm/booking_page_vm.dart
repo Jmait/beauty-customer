@@ -1,3 +1,4 @@
+import 'package:beauty_connect_customer/core/model/services/business_details.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/app_state.dart';
 
 class BookingViewModel extends BaseModel {
@@ -8,21 +9,76 @@ class BookingViewModel extends BaseModel {
   DateTime _selectedDay = DateTime.now();
   DateTime get focusedDay => _focusedDay;
   DateTime get selectedDate => _selectedDay;
+  List<ServicesOrderJson>? _serviceSelected = [];
+  List<ServicesOrderJson>? get serviceSelected => _serviceSelected;
+  List<BookingRequestBody> _bookingRequestBody = [];
+  List<BookingRequestBody> get bookingRequestBody => _bookingRequestBody;
+  String? _providerId;
+  String? _providerName;
+  String? get providerName => _providerName;
+  String? get providerId => _providerId;
+  void setServiceSelected(List<ServicesOrderJson>? selectedService) {
+    _serviceSelected = selectedService;
+    notifyListeners();
+  }
+
+  void cancelBookingList() {
+    _bookingRequestBody = [];
+    notifyListeners();
+  }
+
+  DateTime dateWithTime(DateTime selectedDay) {
+    DateTime now = DateTime.now();
+    DateTime dateTimeWithCurrentTime = DateTime(
+      selectedDay.year,
+      selectedDay.month,
+      selectedDay.day,
+      now.hour,
+      now.minute,
+      now.second,
+      now.millisecond,
+    );
+    return dateTimeWithCurrentTime;
+  }
+
+  void addOrUpdateBookingRequest(BookingRequestBody newRequestBody) {
+    final index = _bookingRequestBody
+        .indexWhere((element) => element.serviceId == newRequestBody.serviceId);
+
+    if (index != -1) {
+      _bookingRequestBody[index] = newRequestBody;
+    } else {
+      _bookingRequestBody.add(newRequestBody);
+    }
+  }
+
+  void removeService(String? serviceId) {
+    final index = _bookingRequestBody
+        .indexWhere((element) => element.serviceId == serviceId);
+    if (index != -1) {
+      _bookingRequestBody
+          .removeWhere((element) => element.serviceId == serviceId);
+    }
+    _serviceSelected?.removeWhere((i) => i.serviceId == serviceId);
+    notifyListeners();
+  }
+
+  bool _newDate = false;
+  bool get newDate => _newDate;
 
   set setFocusedDay(DateTime focusedDay) {
     _focusedDay = focusedDay;
     notifyListeners();
   }
 
-  set setSelectedDay(DateTime selectedDay) {
-    _selectedDay = selectedDay;
+  void newDatePicked(bool v) {
+    _newDate = v;
     notifyListeners();
   }
 
-  int _selectedSlotIndex = 0;
-  int get selectedSlotIndex => _selectedSlotIndex;
-  set setSlotIndex(int i) {
-    _selectedSlotIndex = i;
+  set setSelectedDay(DateTime selectedDay) {
+    _selectedDay = selectedDay;
+    _newDate = true;
     notifyListeners();
   }
 }

@@ -7,7 +7,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 class AuthDecisionPage extends StatelessWidget {
   const AuthDecisionPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -42,17 +41,17 @@ class AuthDecisionPage extends StatelessWidget {
                     RouteNames.loginPage,
                   );
                 },
-                label: 'Continue',
+                label: 'Proceed to Login',
               ),
               const SizedBox(
                 height: 16,
               ),
               SecondaryButton(
-                label: 'Continue as guest',
+                label: 'Create an account',
                 onPressed: () {
                   Navigator.pushNamed(
                     context,
-                    RouteNames.homePage,
+                    RouteNames.signuPage,
                   );
                 },
               )

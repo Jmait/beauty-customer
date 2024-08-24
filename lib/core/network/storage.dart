@@ -21,6 +21,12 @@ class WriteToStorage {
   }
 }
 
+class DeleteExistingData {
+  static delete() async {
+    await storage.deleteAll();
+  }
+}
+
 class ReadfromStorage {
   static read(String key) async {
     String? value = await storage.read(key: key);

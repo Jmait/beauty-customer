@@ -1,4 +1,5 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
+import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:flutter/material.dart';
 
@@ -41,7 +42,7 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                       const SizedBox(
                         height: 54,
                       ),
-                      const Column(
+                      Column(
                         children: [
                           SizedBox(
                             width: 272,
@@ -64,7 +65,8 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                             child: Text(
                               'Easy appointment managemnt tools and celndar with notifications',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 16),
+                              style:
+                                  GlobalStyles.pSize16.copyWith(fontSize: 16),
                             ),
                           ),
                         ],
@@ -184,20 +186,20 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                         ),
                         Padding(
                           padding:
-                              const EdgeInsets.only(top: 67.3, right: 157.91),
+                              const EdgeInsets.only(top: 67.3, right: 120.91),
                           child: Align(
                             alignment: AlignmentDirectional.topCenter,
                             child: Container(
-                              height: 57.91,
+                              height: 60,
                               width: 160.43,
                               padding: const EdgeInsets.only(
-                                  top: 9.39, left: 12.52, right: 12.52),
+                                  top: 7.39, left: 12.52, right: 12.52),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     '1:30am, 18th May',
-                                    style: TextStyle(
+                                    style: GlobalStyles.pSize12.copyWith(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12.52,
                                     ),
@@ -207,7 +209,8 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                                   ),
                                   Text(
                                     'Haircut',
-                                    style: TextStyle(fontSize: 12.52),
+                                    style: GlobalStyles.pSize12
+                                        .copyWith(fontSize: 12.52),
                                   )
                                 ],
                               ),
@@ -238,7 +241,7 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     '1:30am, 18th May',
-                                    style: TextStyle(
+                                    style: GlobalStyles.pSize12.copyWith(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12.52,
                                     ),
@@ -248,7 +251,8 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                                   ),
                                   Text(
                                     'Manicure',
-                                    style: TextStyle(fontSize: 12.52),
+                                    style: GlobalStyles.pSize12
+                                        .copyWith(fontSize: 12.52),
                                   )
                                 ],
                               ),
@@ -274,14 +278,20 @@ class ThirdProductIntroductionPage extends StatelessWidget {
           const SizedBox(
             height: 60,
           ),
-          PrimaryButton(
-              onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  RouteNames.authDecisionPage,
-                );
-              },
-              label: 'Next'),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: 16.0,
+              right: 16.0,
+            ),
+            child: PrimaryButton(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    RouteNames.authDecisionPage,
+                  );
+                },
+                label: 'Next'),
+          ),
         ],
       ),
     ));

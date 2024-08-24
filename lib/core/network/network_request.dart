@@ -18,7 +18,6 @@ class NetworkProvider {
     var params = queryParams ?? {};
     params.addAll(requiredParams);
     String? token = await AccessToken.getToken();
-    print(token);
     dio = Dio(
       BaseOptions(
         baseUrl: 'https://beautyconnect-backend.onrender.com/v1',

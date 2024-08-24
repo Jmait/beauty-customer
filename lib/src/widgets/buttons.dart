@@ -20,13 +20,13 @@ class PrimaryButton extends StatelessWidget {
           child: Center(
             child: Text(
               '$label',
-              style: TextStyle(
+              style: GlobalStyles.pSize16.copyWith(
                 color: Colors.white,
                 fontSize: 16,
               ),
             ),
           ),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             borderRadius: BorderRadius.all(Radius.circular(40)),
             gradient: GlobalStyles.primaryLinearGradientColor,
           ),

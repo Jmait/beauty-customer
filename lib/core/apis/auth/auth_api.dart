@@ -22,16 +22,98 @@ class AuthApis implements AuthApiAbsctract {
     return response;
   }
 
-  @override
-  Future signup(SignupRequestBody bogy) {
-    // TODO: implement signup
-    throw UnimplementedError();
+  Future getPasswordResetCode(String? email) async {
+    Response response = await _networkProvider.call(
+      '/forgot-password',
+      RequestMethod.post,
+      false,
+      data: {'email': email},
+    );
+    return response;
+  }
+
+  Future resendToken(String? codeToken) async {
+    Response response = await _networkProvider.call(
+      '/resend-otp',
+      RequestMethod.post,
+      false,
+      data: {
+        'codeToken': codeToken,
+      },
+    );
+    return response;
+  }
+
+  Future resetPassword(String? code, codeToken, String password) async {
+    Response response = await _networkProvider.call(
+      '/reset-password',
+      RequestMethod.post,
+      false,
+      data: {
+        'codeToken': codeToken,
+        'code': code,
+        'password': password,
+      },
+    );
+
+    return response;
+  }
+
+  Future ve(String? code, password) async {
+    Response response = await _networkProvider.call(
+      '/reset-password',
+      RequestMethod.post,
+      false,
+      data: {
+        'codeToken': code,
+        'password': password,
+      },
+    );
+
+    return response;
+  }
+
+  Future verifyPassResetOtp(String? codeToken, code) async {
+    print(codeToken);
+    print(code);
+    Response response = await _networkProvider.call(
+      '/verify-otp',
+      RequestMethod.post,
+      false,
+      data: {
+        'codeToken': codeToken,
+        'code': code,
+      },
+    );
+
+    return response;
   }
 
   @override
-  Future userActivities() async {
+  Future signup(SignupRequestBody body) async {
     Response response = await _networkProvider.call(
-      '/user/activities',
+      '/user',
+      RequestMethod.post,
+      false,
+      data: body.toJson(),
+    );
+    return response;
+  }
+
+  Future editProfie(EditProfileBody body) async {
+    Response response = await _networkProvider.call(
+      '/user',
+      RequestMethod.patch,
+      true,
+      data: body.toJson(),
+    );
+    return response;
+  }
+
+  @override
+  Future userActivities(String status) async {
+    Response response = await _networkProvider.call(
+      '/user/activities?page=1&limit=100&status=$status',
       RequestMethod.get,
       true,
     );
@@ -54,6 +136,16 @@ class AuthApis implements AuthApiAbsctract {
       '/user',
       RequestMethod.delete,
       true,
+    );
+    return response;
+  }
+
+  Future changePassword(ChangePasswordBody body) async {
+    Response response = await _networkProvider.call(
+      '/user/change-password',
+      RequestMethod.patch,
+      true,
+      data: body.toJson(),
     );
     return response;
   }
