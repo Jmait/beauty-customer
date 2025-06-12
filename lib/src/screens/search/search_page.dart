@@ -1,11 +1,13 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
-import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
+import 'package:beauty_connect_customer/core/model/services/business_list.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
 import 'package:beauty_connect_customer/core/viewModels/services_vm/service_api_vm.dart';
+import 'package:beauty_connect_customer/src/screens/activity/appointment.dart';
 import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:beauty_connect_customer/src/widgets/forms.dart';
+import 'package:beauty_connect_customer/src/widgets/toast.dart';
 
 import 'package:flutter/material.dart';
 
@@ -14,6 +16,8 @@ class SearchPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String? searchTerms;
+    String? place;
     return SafeArea(
         child: Scaffold(
       body: SingleChildScrollView(
@@ -22,34 +26,16 @@ class SearchPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    RouteNames.myProfile,
-                  );
-                },
-                child: Align(
-                  alignment: AlignmentDirectional.topEnd,
-                  child: ProfileImage(
-                    imageUrl: globalImageUrl,
-                  ),
-                ),
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Text(
-                'Search',
-                style: GlobalStyles.h25.copyWith(
-                  fontWeight: FontWeight.w400,
-                ),
+              const AppCustomHeader(
+                title: 'Search',
               ),
               const SizedBox(
                 height: 32,
               ),
               PrimaryFormField(
-                onChanged: (v) {},
+                onChanged: (v) {
+                  searchTerms = v;
+                },
                 prefixIcon: const Icon(
                   Icons.search,
                 ),
@@ -59,7 +45,9 @@ class SearchPage extends StatelessWidget {
                 height: 16.0,
               ),
               PrimaryFormField(
-                onChanged: (v) {},
+                onChanged: (v) {
+                  place = v;
+                },
                 prefixIcon: const Icon(
                   Icons.location_on_outlined,
                   size: 20.0,
@@ -70,13 +58,25 @@ class SearchPage extends StatelessWidget {
                 height: 16.0,
               ),
               PrimaryButton(
-                  onPressed: () {
-                    Navigator.pushNamed(
+                onPressed: () {
+                  if (searchTerms == null) {
+                    SnackbarToast.showSnackbar(
                       context,
-                      RouteNames.searchResult,
+                      'Please enter search term',
                     );
-                  },
-                  label: 'Search Beauty Connect'),
+                    return;
+                  }
+                  Navigator.pushNamed(
+                    context,
+                    RouteNames.searchResult,
+                    arguments: SearchParams(
+                      searchTerms: searchTerms,
+                      place: place,
+                    ),
+                  );
+                },
+                label: 'Search Beauty Connect',
+              ),
               const SizedBox(
                 height: 64.0,
               ),

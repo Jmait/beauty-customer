@@ -1,4 +1,5 @@
 import 'package:beauty_connect_customer/constants/styles.dart';
+import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/chat_vm/chat.model.dart';
 import 'package:beauty_connect_customer/core/viewModels/chat_vm/chat_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
@@ -13,7 +14,7 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
-  TextEditingController _controller = TextEditingController();
+  final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   @override
   Widget build(BuildContext context) {
@@ -22,12 +23,11 @@ class _ChatPageState extends State<ChatPage> {
       appBar: AppBar(
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Center(
-          child: Text(
-            '${widget.payload?.receiverName}',
-            style: GlobalStyles.h25.copyWith(
-              fontWeight: FontWeight.w400,
-            ),
+        backgroundColor: Colors.white,
+        title: Text(
+          '${widget.payload?.receiverName}',
+          style: GlobalStyles.h16.copyWith(
+            fontWeight: FontWeight.w400,
           ),
         ),
       ),
@@ -35,6 +35,7 @@ class _ChatPageState extends State<ChatPage> {
         model.initializedSocket('${widget.payload?.senderId}');
         model.getMessages('${widget.payload?.receiverId}');
       }, builder: (context, model, child) {
+        if (model.isBusy) return Center(child: CircularProgressIndicator());
         return Padding(
           padding: const EdgeInsets.only(left: 16.0, right: 16),
           child: Stack(
@@ -46,11 +47,11 @@ class _ChatPageState extends State<ChatPage> {
                   child: ListView.builder(
                       itemCount: model.chats?.length,
                       itemBuilder: (context, i) {
+                        print(model.chats?[i].sender);
                         return Padding(
                           padding: const EdgeInsets.only(top: 40.0, bottom: 32),
                           child: MessageCard(
-                            isMe: model.chats?[i].sender?.id ==
-                                widget.payload?.senderId,
+                            isMe: model.chats?[i].sender == globalUserId,
                             message: '${model.chats?[i].message}',
                           ),
                         );

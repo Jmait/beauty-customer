@@ -2,8 +2,10 @@ import 'package:beauty_connect_customer/core/apis/auth/auth_api.dart';
 import 'package:beauty_connect_customer/core/apis/auth/auth_api_absract.dart';
 import 'package:beauty_connect_customer/core/apis/file_upload/file_upload.dart';
 import 'package:beauty_connect_customer/core/apis/file_upload/uploaded_model.dart';
+import 'package:beauty_connect_customer/core/apis/services/services_api.dart';
 import 'package:beauty_connect_customer/core/model/auth/activies.model.dart';
 import 'package:beauty_connect_customer/core/model/auth/auth_model.dart';
+import 'package:beauty_connect_customer/core/model/review/review_model.dart';
 import 'package:beauty_connect_customer/core/network/network_error.dart';
 import 'package:beauty_connect_customer/core/network/storage.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/app_state.dart';
@@ -14,10 +16,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 String? globalImageUrl;
+String? globalUserId;
+String? userInitials;
 
 class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   final AuthApis _apis = AuthApis();
   final FileUploadApi _fileApi = FileUploadApi();
+  final ServicesApi _serviceApi = ServicesApi();
   String? _firstName;
   String? _lastName;
   String? _email;
@@ -32,10 +37,26 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   String? get profileImage => _profileImage;
   String? _resetCodeToken;
   String? get resetCodeToken => _resetCodeToken;
+  bool _notVisibleTwo = true;
+  bool _notVisibleOne = true;
+  bool get isVisibleOne => _notVisibleOne;
+  bool get isVisibleTwo => _notVisibleTwo;
+  List<AwaitingReviewData>? _awaitingReviewData = [];
+  List<AwaitingReviewData>? get awaitingReview => _awaitingReviewData;
   @override
   Future emailExist() {
     // TODO: implement emailExist
     throw UnimplementedError();
+  }
+
+  void setVisibilityOne(bool v) {
+    _notVisibleOne = v;
+    notifyListeners();
+  }
+
+  void setVisibilityTwo(bool v) {
+    _notVisibleTwo = v;
+    notifyListeners();
   }
 
   Future startupDecision() async {
@@ -52,11 +73,12 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   Future<ApiResponse> login(LoginRequestBody body) async {
     try {
       setBusy(true);
+      await DeleteExistingData
+          .delete(); //Delete any exisiting data from flutter secure storage
       Response response = await _apis.login(body);
       await WriteToStorage.write(
           'accessToken', response.data['data']['accessToken']);
       writetoSharePrefernce('isLoggedIn', 'Yes');
-      // await WriteToStorage.write('isLoggedIn', 'Yes');
       setBusy(false);
       return ApiResponse(message: response.data['message'], statusCode: 0);
     } catch (e) {
@@ -154,12 +176,13 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
       ActivitiesModel model = ActivitiesModel.fromJson(response.data);
       setBusy(false);
     } catch (e) {
+      print(e);
       setBusy(false);
     }
   }
 
   @override
-  Future profile() async {
+  Future<ApiResponse> profile() async {
     try {
       // setBusy(true);
       Response response = await _apis.profile();
@@ -170,12 +193,22 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
       _profileImage = response.data['data']['image'];
       globalImageUrl = response.data['data']['image'];
       _myId = response.data['data']['id'];
-
-      writetoSharePrefernce('profileImage', _profileImage.toString());
-
+      globalUserId = response.data['data']['id'];
+      if (_profileImage != null && _profileImage!.isNotEmpty) {
+        writetoSharePrefernce('profileImage', _profileImage.toString());
+      }
+      userInitials = '${_firstName![0]}${_lastName![0]}';
       setBusy(false);
+      return ApiResponse(
+        message: 'Profile successfully fetched',
+        isSuccess: false,
+      );
     } catch (e) {
       print(e);
+      return ApiResponse(
+        message: e.toString(),
+        isSuccess: false,
+      );
     }
   }
 
@@ -239,6 +272,19 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
       return ApiResponse(message: '$e', isSuccess: false, statusCode: 1);
     }
   }
+
+  Future<ApiResponse> getServiceForReviewOrComplain(String userId) async {
+    try {
+      Response response =
+          await _serviceApi.getServiceForReviewOrComplain(userId);
+      AwaitingReviewModel model = AwaitingReviewModel.fromJson(response.data);
+      _awaitingReviewData = model.data!.list;
+      return ApiResponse<AwaitingReviewModel>(
+          message: '', data: _awaitingReviewData, isSuccess: true);
+    } catch (e) {
+      return ApiResponse(message: e.toString(), data: {}, isSuccess: false);
+    }
+  }
 }
 
 // class FileUploadVm  extends BaseModel {
@@ -281,7 +327,7 @@ class ActivitiesVm extends BaseModel {
       Response response = await _apis.userActivities(status);
       ActivitiesModel model = ActivitiesModel.fromJson(response.data);
       _activitiesList = model.data!.list;
-      print(_activitiesList!.length);
+      print(_activitiesList);
       setBusy(false);
     } catch (e) {
       print(e);

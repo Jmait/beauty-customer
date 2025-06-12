@@ -1,8 +1,12 @@
+import 'package:beauty_connect_customer/core/apis/services/services_api.dart';
 import 'package:beauty_connect_customer/core/model/services/business_details.dart';
+import 'package:beauty_connect_customer/core/network/network_error.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/app_state.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class BookingViewModel extends BaseModel {
-  //Calendar management
+  final ServicesApi _api = ServicesApi();
+
   DateTime get firstDay => DateTime.utc(2023);
   DateTime get lastDay => DateTime.utc(2099);
   DateTime _focusedDay = DateTime.now();
@@ -80,5 +84,45 @@ class BookingViewModel extends BaseModel {
     _selectedDay = selectedDay;
     _newDate = true;
     notifyListeners();
+  }
+
+  Future<ApiResponse> cancelBooking(String bookingId) async {
+    try {
+      setBusy(true);
+      _api.cancelBooking(bookingId);
+      setBusy(false);
+      return ApiResponse(
+        isSuccess: true,
+        message: 'Booking successfully canceled',
+        statusCode: 0,
+      );
+    } catch (e) {
+      setBusy(false);
+      return ApiResponse(
+        isSuccess: false,
+        message: e.toString(),
+        statusCode: 1,
+      );
+    }
+  }
+
+  Future<bool> getBusinessDirection(num lat, num lng) async {
+    Uri googleMapsUrl =
+        Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    if (await canLaunchUrl(googleMapsUrl)) {
+      launchUrl(googleMapsUrl);
+      return true;
+    }
+    return false;
+  }
+
+  Future rescheduleBooking(String bookingId) async {
+    try {
+      setBusy(true);
+
+      setBusy(false);
+    } catch (e) {
+      setBusy(false);
+    }
   }
 }

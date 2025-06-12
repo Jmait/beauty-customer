@@ -80,10 +80,20 @@ class LoginPage extends StatelessWidget {
                     height: 24,
                   ),
                   PrimaryFormField(
-                    isObscure: true,
+                    isObscure: model.isVisibleOne,
                     onChanged: (v) {
                       password = v;
                     },
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        model.isVisibleOne
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        model.setVisibilityOne(!model.isVisibleOne);
+                      },
+                    ),
                     hintText: 'Password',
                   ),
                   const SizedBox(

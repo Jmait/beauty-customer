@@ -15,6 +15,7 @@ class OutGoingMessageBody {
       'senderId': senderId,
       'receiverId': receiverId,
       'messageType': messageType,
+      'senderType': 'USER',
       'message': message
     };
   }
@@ -54,16 +55,6 @@ class MessagesExchangeModel {
     message = json['message'];
     data = json['data'] != null ? new Data.fromJson(json['data']) : null;
   }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['statusCode'] = this.statusCode;
-    data['message'] = this.message;
-    if (this.data != null) {
-      data['data'] = this.data!.toJson();
-    }
-    return data;
-  }
 }
 
 class Data {
@@ -79,14 +70,6 @@ class Data {
       });
     }
   }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.list != null) {
-      data['list'] = this.list!.map((v) => v.toJson()).toList();
-    }
-    return data;
-  }
 }
 
 class ChatData {
@@ -97,7 +80,7 @@ class ChatData {
   bool? readReceipt;
   String? messageType;
   List<String>? attachment;
-  Sender? sender;
+  String? sender;
 
   ChatData(
       {this.id,
@@ -117,83 +100,43 @@ class ChatData {
     readReceipt = json['readReceipt'];
     messageType = json['messageType'];
     attachment = json['attachment'].cast<String>();
-    sender =
-        json['sender'] != null ? new Sender.fromJson(json['sender']) : null;
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['createdAt'] = this.createdAt;
-    data['updatedAt'] = this.updatedAt;
-    data['message'] = this.message;
-    data['readReceipt'] = this.readReceipt;
-    data['messageType'] = this.messageType;
-    data['attachment'] = this.attachment;
-    if (this.sender != null) {
-      data['sender'] = this.sender!.toJson();
-    }
-    return data;
+    sender = json['senderId'];
   }
 }
 
-class Sender {
+class IncomingChat {
+  Chat? chat;
+
+  IncomingChat({this.chat});
+
+  IncomingChat.fromJson(Map<String, dynamic> json) {
+    chat = json['chat'] != null ? new Chat.fromJson(json['chat']) : null;
+  }
+}
+
+class Chat {
   String? id;
   String? createdAt;
   String? updatedAt;
-  String? firstName;
-  String? lastName;
-  String? email;
-  String? phoneNumber;
-  String? type;
-  bool? verified;
-  String? status;
-  String? deviceId;
-  String? image;
+  String? message;
+  String? sender;
+  bool? isRead;
 
-  Sender(
-      {this.id,
-      this.createdAt,
-      this.updatedAt,
-      this.firstName,
-      this.lastName,
-      this.email,
-      this.phoneNumber,
-      this.type,
-      this.verified,
-      this.status,
-      this.deviceId,
-      this.image});
+  Chat({
+    this.id,
+    this.createdAt,
+    this.updatedAt,
+    this.message,
+    this.sender,
+    this.isRead,
+  });
 
-  Sender.fromJson(Map<String, dynamic> json) {
+  Chat.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
-    firstName = json['firstName'];
-    lastName = json['lastName'];
-    email = json['email'];
-    phoneNumber = json['phoneNumber'];
-    type = json['type'];
-    verified = json['verified'];
-    status = json['status'];
-    deviceId = json['deviceId'];
-    image = json['image'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['createdAt'] = this.createdAt;
-    data['updatedAt'] = this.updatedAt;
-    data['firstName'] = this.firstName;
-    data['lastName'] = this.lastName;
-    data['email'] = this.email;
-    data['phoneNumber'] = this.phoneNumber;
-    data['type'] = this.type;
-    data['verified'] = this.verified;
-    data['status'] = this.status;
-    data['deviceId'] = this.deviceId;
-    data['image'] = this.image;
-    return data;
+    message = json['message'];
+    sender = json['sender'];
+    isRead = json['isRead'];
   }
 }

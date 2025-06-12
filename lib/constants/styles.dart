@@ -33,8 +33,8 @@ class GlobalStyles {
     fontSize: 20,
     fontWeight: FontWeight.bold,
   );
-  static TextStyle h4 = GoogleFonts.merriweather(
-    fontSize: 15,
+  static TextStyle h16 = GoogleFonts.merriweather(
+    fontSize: 16,
     fontWeight: FontWeight.bold,
   );
 

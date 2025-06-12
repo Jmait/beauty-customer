@@ -122,12 +122,14 @@ class PrimaryFormWithLabel extends StatelessWidget {
     super.key,
     required this.label,
     required this.onChanged,
+    this.readOnly = false,
     this.hintText,
     this.controller,
   });
   final String label;
   final Function(String)? onChanged;
   final String? hintText;
+  final bool readOnly;
   final TextEditingController? controller;
   @override
   Widget build(BuildContext context) {
@@ -145,6 +147,7 @@ class PrimaryFormWithLabel extends StatelessWidget {
         ),
         PrimaryFormField(
           onChanged: onChanged,
+          readOnly: readOnly,
           hintText: hintText,
           controller: controller,
         ),

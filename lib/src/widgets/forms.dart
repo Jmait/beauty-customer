@@ -37,21 +37,29 @@ class CodeVerificationForm extends StatelessWidget {
 }
 
 class PrimaryFormField extends StatelessWidget {
-  const PrimaryFormField({
-    super.key,
-    required this.onChanged,
-    this.isObscure = false,
-    this.hintText,
-    this.suffixIcon,
-    this.prefixIcon,
-    this.controller,
-  });
+  const PrimaryFormField(
+      {super.key,
+      required this.onChanged,
+      this.isObscure = false,
+      this.hintText,
+      this.suffixIcon,
+      this.keyboardType,
+      this.prefixIcon,
+      this.keyboardAction,
+      this.readOnly = false,
+      this.controller,
+      this.onSubmitted});
   final Function(String)? onChanged;
+  final Function(String)? onSubmitted;
   final String? hintText;
   final bool isObscure;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
   final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final TextInputAction? keyboardAction;
+  final bool readOnly;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -60,6 +68,10 @@ class PrimaryFormField extends StatelessWidget {
       child: TextFormField(
         onChanged: onChanged,
         obscureText: isObscure,
+        readOnly: readOnly,
+        onFieldSubmitted: onSubmitted,
+        textInputAction: keyboardAction,
+        keyboardType: keyboardType,
         controller: controller,
         decoration: InputDecoration(
           suffixIcon: suffixIcon,

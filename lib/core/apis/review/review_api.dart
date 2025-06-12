@@ -6,7 +6,7 @@ class ReviewApi {
   Future getBusinessReviews(String businessId) async {
     try {
       Response response = await _networkProvider.call(
-        '/review?page=1&limit=10&businessId=$businessId',
+        '/review?page=1&limit=100&businessId=$businessId',
         RequestMethod.get,
         true,
       );
@@ -14,5 +14,28 @@ class ReviewApi {
     } catch (e) {}
   }
 
-  Future writeReview() async {}
+  Future getMyReviews(String userId) async {
+    try {
+      Response response = await _networkProvider.call(
+        '/review?page=1&limit=100&userId=$userId',
+        RequestMethod.get,
+        true,
+      );
+      return response;
+    } catch (e) {}
+  }
+
+  Future sendFeedback(String? type, int rate, String? message) async {
+    Response response = await _networkProvider.call(
+      '/feedback',
+      RequestMethod.post,
+      true,
+      data: {
+        'type': type,
+        'rate': rate,
+        'review': message,
+      },
+    );
+    return response;
+  }
 }

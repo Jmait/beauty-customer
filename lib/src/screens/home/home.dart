@@ -1,17 +1,25 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
+import 'package:beauty_connect_customer/core/apis/services/services_api.dart';
+import 'package:beauty_connect_customer/core/model/review/review_model.dart';
+import 'package:beauty_connect_customer/core/model/services/business_list.dart';
 import 'package:beauty_connect_customer/core/model/services/categories.dart';
+import 'package:beauty_connect_customer/core/model/services/search_result.dart';
+import 'package:beauty_connect_customer/core/network/network_error.dart';
 import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
 import 'package:beauty_connect_customer/core/viewModels/services_vm/get_vendors_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/services_vm/service_api_vm.dart';
+import 'package:beauty_connect_customer/src/screens/activity/appointment.dart';
+import 'package:beauty_connect_customer/src/screens/auth/login/login_page.dart';
+import 'package:beauty_connect_customer/src/screens/profile/main_profile.dart';
+import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:beauty_connect_customer/src/widgets/reusable.dart';
+import 'package:beauty_connect_customer/src/widgets/toast.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
 import 'package:flutter_svg/svg.dart';
 
@@ -30,37 +38,178 @@ class HomePage extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ///will be replaced with actual user picture
-                  BaseViewModel<AuthViewModel>(onModelReady: (model) {
-                    model.profile();
+                  BaseViewModel<AuthViewModel>(onModelReady: (model) async {
+                    model.profile().then((response) => {
+                          if (response.message!.contains('Unauthorized') &&
+                              context.mounted)
+                            {
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const LoginPage(),
+                                ),
+                                (route) => false,
+                              )
+                            }
+                          else
+                            {
+                              model
+                                  .getServiceForReviewOrComplain(
+                                      model.myId.toString())
+                                  .then((value) {
+                                final reviewData =
+                                    value.data as List<AwaitingReviewData>;
+                                if (value.isSuccess == true &&
+                                    reviewData.isNotEmpty) {
+                                  WidgetsBinding.instance
+                                      .addPostFrameCallback((timeStamp) {
+                                    showModalBottomSheet(
+                                        backgroundColor: Colors.white,
+                                        isDismissible: true,
+                                        context: context,
+                                        builder: (context) {
+                                          return SizedBox(
+                                            width: double.infinity,
+                                            child: Column(
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                    top: 48.0,
+                                                    bottom: 16.0,
+                                                  ),
+                                                  child: ProfileImage(
+                                                    height: 72,
+                                                    width: 72,
+                                                    imageUrl: reviewData[0]
+                                                        .business!
+                                                        .imagePath?[0],
+                                                  ),
+                                                ),
+                                                const SizedBox(
+                                                  height: 16,
+                                                ),
+                                                Text(
+                                                  '${reviewData[0].business!.name}',
+                                                  style: GlobalStyles.pSize16
+                                                      .copyWith(
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                const Padding(
+                                                  padding: EdgeInsets.only(
+                                                      bottom: 48.0, top: 40),
+                                                  child: Divider(
+                                                    thickness: 1.5,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  'Did you complete your service with this store?',
+                                                  style: GlobalStyles.pSize16
+                                                      .copyWith(
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                    top: 40,
+                                                    left: 39.0,
+                                                    right: 30,
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      SecondaryButton(
+                                                        label: 'Yes',
+                                                        width: 139,
+                                                        onPressed: () {
+                                                          showModalBottomSheet(
+                                                              isScrollControlled:
+                                                                  true,
+                                                              context: context,
+                                                              backgroundColor:
+                                                                  Colors.white,
+                                                              builder:
+                                                                  (context) {
+                                                                return Padding(
+                                                                  padding:
+                                                                      EdgeInsets
+                                                                          .only(
+                                                                    bottom: MediaQuery.of(
+                                                                            context)
+                                                                        .viewInsets
+                                                                        .bottom,
+                                                                  ),
+                                                                  child:
+                                                                      SingleChildScrollView(
+                                                                    child:
+                                                                        ReviewModalBox(
+                                                                      appointmentId:
+                                                                          reviewData[0]
+                                                                              .id,
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              });
+                                                        },
+                                                      ),
+                                                      const SizedBox(
+                                                        width: 32,
+                                                      ),
+                                                      SecondaryButton(
+                                                        label: 'No',
+                                                        borderColor:
+                                                            const Color(
+                                                                0xFF840B0B),
+                                                        textColor: const Color(
+                                                            0xFF840B0B),
+                                                        width: 139,
+                                                        onPressed: () {
+                                                          showModalBottomSheet(
+                                                              isScrollControlled:
+                                                                  true,
+                                                              context: context,
+                                                              builder:
+                                                                  (context) {
+                                                                return Padding(
+                                                                  padding: EdgeInsets
+                                                                      .only(
+                                                                          bottom:
+                                                                              MediaQuery.of(
+                                                                    context,
+                                                                  ).viewInsets.bottom),
+                                                                  child:
+                                                                      SingleChildScrollView(
+                                                                    child:
+                                                                        CompalainModalBox(
+                                                                      appointmentId:
+                                                                          reviewData[0]
+                                                                              .id,
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              });
+                                                        },
+                                                      )
+                                                    ],
+                                                  ),
+                                                )
+                                              ],
+                                            ),
+                                          );
+                                        });
+                                  });
+                                }
+                              })
+                            }
+                        });
                   }, builder: (context, model, child) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Align(
-                          alignment: AlignmentDirectional.topEnd,
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.pushNamed(
-                                  context, RouteNames.myProfile);
-                            },
-                            child: model.profileImage != null
-                                ? ProfileImage(
-                                    imageUrl: model.profileImage,
-                                  )
-                                : SvgPicture.asset(
-                                    SvgIcons.profileCircle,
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 16,
-                        ),
-                        Text(
-                          'Hello ${model.firstName ?? ''}',
-                          style: GlobalStyles.h25.copyWith(
-                            fontWeight: FontWeight.w400,
-                          ),
+                        AppCustomHeader(
+                          title: 'Hello ${model.firstName}',
                         ),
                         const SizedBox(
                           height: 32,
@@ -110,7 +259,6 @@ class HomePage extends StatelessWidget {
                       ],
                     ),
                   ),
-
                   BaseViewModel<ServiceApiVm>(
                       onModelReady: (model) => model.getSponsoredBusiness(),
                       builder: (context, model, child) {
@@ -264,33 +412,225 @@ class HomePage extends StatelessWidget {
   }
 }
 
+class ReviewModalBox extends StatelessWidget {
+  const ReviewModalBox({
+    super.key,
+    this.appointmentId,
+  });
+  final String? appointmentId;
+  @override
+  Widget build(BuildContext context) {
+    String? message;
+    double rate = 0;
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: 28.0,
+        // left: 8.0,
+        // right: 8.0,
+      ),
+      child: BaseViewModel<ServiceApiVm>(builder: (context, model, child) {
+        return SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Text(
+                  'Rate this store',
+                  style: GlobalStyles.pSize16.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 29,
+              ),
+              Center(
+                child: RatingBar.builder(
+                  initialRating: 0,
+                  minRating: 1,
+                  itemSize: 40,
+                  direction: Axis.horizontal,
+                  itemCount: 5,
+                  itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.amber,
+                  ),
+                  onRatingUpdate: (rating) {
+                    rate = rating;
+                  },
+                ),
+              ),
+              const SizedBox(
+                height: 40,
+              ),
+              const Divider(
+                thickness: 2.0,
+                color: Colors.grey,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 8.0,
+                  right: 8.0,
+                  top: 8.0,
+                ),
+                child: Text(
+                  'Leave a comment on the store',
+                  style: GlobalStyles.pSize16.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 16.0,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                child: TextFormField(
+                  maxLines: 3,
+                  onChanged: (v) {
+                    message = v;
+                  },
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 30,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                child: PrimaryButton(
+                  onPressed: () async {
+                    ReviewBodyJson body = ReviewBodyJson(
+                      appointmentId,
+                      'FEEDBACK',
+                      message,
+                      rate,
+                    );
+                    ApiResponse res = await model.writeReview(body);
+                    if (res.isSuccess == true && context.mounted) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      ToastUtil.showToast(
+                        context,
+                        res.message.toString(),
+                        isError: false,
+                      );
+                    } else {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      ToastUtil.showToast(context, res.message.toString());
+                    }
+                  },
+                  label: model.isBusy ? 'Please wait...' : 'Submit comment',
+                ),
+              )
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class CompalainModalBox extends StatelessWidget {
+  const CompalainModalBox({
+    super.key,
+    this.appointmentId,
+  });
+  final String? appointmentId;
+  @override
+  Widget build(BuildContext context) {
+    String? message;
+    return BaseViewModel<ServiceApiVm>(builder: (context, model, child) {
+      return Padding(
+        padding: const EdgeInsets.only(
+          top: 56.0,
+          left: 8.0,
+          right: 8.0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Submit a complain about  the store',
+              style: GlobalStyles.pSize16.copyWith(
+                color: const Color(
+                  0xFF0B0C0C,
+                ),
+              ),
+            ),
+            const SizedBox(
+              height: 16.0,
+            ),
+            TextFormField(
+              maxLines: 8,
+              onChanged: (v) {
+                message = v;
+              },
+              decoration: InputDecoration(
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+            const SizedBox(
+              height: 40,
+            ),
+            PrimaryButton(
+              onPressed: () async {
+                ReviewBodyJson body =
+                    ReviewBodyJson(appointmentId, 'REPORT', message, 0);
+                print(body.toJson());
+                ApiResponse res = await model.writeReview(body);
+                if (res.isSuccess == true && context.mounted) {
+                  print(res.message);
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  ToastUtil.showToast(
+                    context,
+                    res.message.toString(),
+                    isError: false,
+                  );
+                  return;
+                } else {
+                  print(res.message);
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  ToastUtil.showToast(
+                    context,
+                    res.message.toString(),
+                    isError: true,
+                  );
+                }
+              },
+              label: model.isBusy ? 'Please wait...' : 'Submit comment',
+            )
+          ],
+        ),
+      );
+    });
+  }
+}
+
 class ProfileImage extends StatelessWidget {
-  const ProfileImage({super.key, this.imageUrl});
+  const ProfileImage({
+    super.key,
+    this.imageUrl,
+    this.height,
+    this.width,
+  });
   final String? imageUrl;
+  final double? height;
+  final double? width;
   @override
   Widget build(BuildContext context) {
     return ClipOval(
-      child: Container(
-        height: 70,
-        width: 70,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          image: DecorationImage(
-            fit: BoxFit.cover,
-            image: CachedNetworkImageProvider(globalImageUrl.toString()),
-          ),
-        ),
-        child: CachedNetworkImage(
-          imageUrl: imageUrl.toString(),
-          errorWidget: (context, url, error) => Center(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 24.0),
-              child: SvgPicture.asset(
-                SvgIcons.profileCircle,
-              ),
-            ),
-          ),
-        ),
+      child: CachedNetworkImage(
+        imageUrl: imageUrl.toString(),
+        height: height ?? 32,
+        width: width ?? 32,
+        fit: BoxFit.cover,
+        errorWidget: (context, url, error) => LoggedInUserImagePlaceholder(),
       ),
     );
   }
@@ -302,43 +642,53 @@ class CategoriesListing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-        children: List.generate((serviceData!.length / 2).ceil(), (index) {
-      int firstIndex = index * 2;
-      int secondIndex = firstIndex + 1;
+      children: List.generate((serviceData!.length / 2).ceil(), (index) {
+        int firstIndex = index * 2;
+        int secondIndex = firstIndex + 1;
 
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 16.0),
-        child: Row(
-          children: [
-            VendorServicesCategoryCard(
-              onTap: () {
-                print(serviceData![firstIndex].id);
-                Navigator.pushNamed(
-                  context,
-                  RouteNames.searchResult,
-                );
-              },
-              svgIcons: serviceData![firstIndex].imagePath,
-              label: '${serviceData![firstIndex].service}',
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            if (secondIndex < serviceData!.length)
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16.0),
+          child: Row(
+            children: [
               VendorServicesCategoryCard(
                 onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    RouteNames.searchResult,
-                  );
+                  Navigator.pushNamed(context, RouteNames.searchResult,
+                      arguments: SearchParams(
+                          searchTerms: serviceData![firstIndex].service,
+                          categoryId: serviceData![firstIndex].id));
                 },
-                svgIcons: serviceData![secondIndex].imagePath,
-                label: '${serviceData![secondIndex].service}',
+                svgIcons: serviceData![firstIndex].imagePath,
+                label: '${serviceData![firstIndex].service}',
               ),
-          ],
-        ),
-      );
-    }));
+              const SizedBox(
+                width: 10,
+              ),
+              if (secondIndex < serviceData!.length)
+                VendorServicesCategoryCard(
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      RouteNames.searchResult,
+                      arguments: SearchParams(
+                        searchTerms: serviceData![secondIndex].service,
+                        categoryId: serviceData![secondIndex].id,
+                      ),
+                    );
+                  },
+                  svgIcons: serviceData![secondIndex].imagePath,
+                  label: '${serviceData![secondIndex].service}',
+                ),
+              if (secondIndex >=
+                  serviceData!.length) // Handle the last card in odd cases
+                const Flexible(
+                  child:
+                      SizedBox(), // Placeholder to fill space when there's no second card
+                ),
+            ],
+          ),
+        );
+      }),
+    );
   }
 }
 
@@ -350,7 +700,7 @@ class VendorServicesCategoryCard extends StatelessWidget {
   final Function()? onTap;
   @override
   Widget build(BuildContext context) {
-    return Expanded(
+    return Flexible(
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -367,7 +717,7 @@ class VendorServicesCategoryCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 8.0, left: 18.0),
                   child: Text(
                     label,
-                    style: GlobalStyles.pSize16.copyWith(
+                    style: GlobalStyles.pSize12.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -454,7 +804,6 @@ class VendorListingCard extends StatelessWidget {
                 children: [
                   Container(
                     height: 32,
-                    width: 220,
                     padding: const EdgeInsets.only(
                         top: 4.0, bottom: 0.0, right: 8.0, left: 4.0),
                     decoration: !usePlain
@@ -466,16 +815,13 @@ class VendorListingCard extends StatelessWidget {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(6.0),
                           ),
-                    child: SizedBox(
-                      width: 220,
-                      child: Text(
-                        businessName ?? 'Desire Spa and massage',
-                        overflow: TextOverflow.ellipsis,
-                        style: GlobalStyles.pSize18.copyWith(
-                          fontWeight:
-                              usePlain ? FontWeight.w500 : FontWeight.w700,
-                          color: usePlain ? Colors.black : Colors.white,
-                        ),
+                    child: Text(
+                      businessName ?? 'Desire Spa and massage',
+                      overflow: TextOverflow.ellipsis,
+                      style: GlobalStyles.pSize18.copyWith(
+                        fontWeight:
+                            usePlain ? FontWeight.w500 : FontWeight.w700,
+                        color: usePlain ? Colors.black : Colors.white,
                       ),
                     ),
                   ),
@@ -577,6 +923,7 @@ class VendorListingWithService extends StatelessWidget {
       this.totalReview = 0,
       this.bookingCount = 0,
       this.onTap,
+      required this.service,
       this.usePlain = false});
   final Function()? onTap;
   final bool usePlain;
@@ -585,6 +932,7 @@ class VendorListingWithService extends StatelessWidget {
   final String? image;
   final num? totalReview;
   final num? bookingCount;
+  final List<SearchResultServices> service;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -700,24 +1048,24 @@ class VendorListingWithService extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // const SizedBox(
-                  // height: 40,
-                  // ),
                 ],
               ),
+            ),
+            const SizedBox(
+              height: 16,
             ),
             Expanded(
               // height: 191,
               child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  itemCount: 10,
+                  itemCount: service.length,
                   itemBuilder: (context, i) {
-                    return const Padding(
-                      padding: EdgeInsets.all(8.0),
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 8.0, right: 8.0),
                       child: ServiceListingCard(
-                        name: 'Massage',
-                        price: "100",
-                        duration: "40",
+                        name: service[i].name,
+                        price: service[i].price.toString(),
+                        duration: service[i].duration.toString(),
                       ),
                     );
                   }),

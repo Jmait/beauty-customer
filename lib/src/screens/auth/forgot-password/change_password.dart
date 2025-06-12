@@ -38,8 +38,9 @@ class ChangePasswordPage extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 16.0),
                     child: Text(
                       'Change password',
-                      style: GlobalStyles.h25.copyWith(
+                      style: GlobalStyles.h16.copyWith(
                         fontWeight: FontWeight.w400,
+                        fontSize: 20,
                       ),
                     ),
                   ),
@@ -59,7 +60,17 @@ class ChangePasswordPage extends StatelessWidget {
                     height: 23,
                   ),
                   PrimaryFormField(
-                    isObscure: true,
+                    isObscure: model.isVisibleOne,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        model.isVisibleOne
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        model.setVisibilityOne(!model.isVisibleOne);
+                      },
+                    ),
                     onChanged: (v) {
                       oldPassword = v;
                     },
@@ -69,7 +80,17 @@ class ChangePasswordPage extends StatelessWidget {
                     height: 19,
                   ),
                   PrimaryFormField(
-                    isObscure: true,
+                    isObscure: model.isVisibleTwo,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        model.isVisibleTwo
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        model.setVisibilityTwo(!model.isVisibleTwo);
+                      },
+                    ),
                     onChanged: (v) {
                       newPassword = v;
                     },

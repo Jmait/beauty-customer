@@ -1,12 +1,13 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/core/model/auth/auth_model.dart';
 import 'package:beauty_connect_customer/core/model/services/business_details.dart';
+import 'package:beauty_connect_customer/core/model/services/business_list.dart';
 import 'package:beauty_connect_customer/core/viewModels/chat_vm/chat.model.dart';
 import 'package:beauty_connect_customer/src/screens/activity/appointment.dart';
 import 'package:beauty_connect_customer/src/screens/auth/forgot-password/change_password.dart';
 import 'package:beauty_connect_customer/src/screens/auth/signup/personal_details.dart';
 import 'package:beauty_connect_customer/src/screens/auth/signup/signup_step_1.dart';
-import 'package:beauty_connect_customer/src/screens/home/chats/chat_page.dart';
+import 'package:beauty_connect_customer/src/screens/chats/chat_page.dart';
 import 'package:beauty_connect_customer/src/screens/payments/cards.dart';
 import 'package:beauty_connect_customer/src/screens/payments/payment_page.dart';
 import 'package:beauty_connect_customer/src/screens/profile/edit_profile.dart';
@@ -34,7 +35,12 @@ Route<RouteSettings> generateRoute(RouteSettings routeSettings) {
         ),
       );
     case RouteNames.searchResult:
-      return MaterialPageRoute(builder: (_) => const SearchResultPage());
+      final SearchParams params = routeSettings.arguments as SearchParams;
+      return MaterialPageRoute(
+        builder: (_) => SearchResultPage(
+          searchParams: params,
+        ),
+      );
     case RouteNames.forgotPassword:
       return MaterialPageRoute(builder: (_) => const ForgotPasswordPage());
     case RouteNames.resetPassword:
@@ -69,7 +75,13 @@ Route<RouteSettings> generateRoute(RouteSettings routeSettings) {
     case RouteNames.homePage:
       return MaterialPageRoute(builder: (_) => const HomePageNavigation());
     case RouteNames.appointmentDetails:
-      return MaterialPageRoute(builder: (_) => const AppointmentDetails());
+      final BookedAppointMentDetails bookingDetails =
+          routeSettings.arguments as BookedAppointMentDetails;
+      return MaterialPageRoute(
+        builder: (_) => AppointmentDetails(
+          bookingDetails: bookingDetails,
+        ),
+      );
     case RouteNames.activitiesPage:
       return MaterialPageRoute(builder: (_) => const AppointmentPage());
     case RouteNames.searchPage:
@@ -82,7 +94,12 @@ Route<RouteSettings> generateRoute(RouteSettings routeSettings) {
         ),
       );
     case RouteNames.serviceReviewsPage:
-      return MaterialPageRoute(builder: (_) => const ServiceReviewsPage());
+      final String? businessId = routeSettings.arguments as String?;
+      return MaterialPageRoute(
+        builder: (_) => ServiceReviewsPage(
+          businessId: businessId,
+        ),
+      );
     case RouteNames.serviceBookingPage:
       List<ServicesOrderJson>? servicesOrdered =
           routeSettings.arguments as List<ServicesOrderJson>;

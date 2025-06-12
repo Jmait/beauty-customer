@@ -1,7 +1,7 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/core/viewModels/chat_vm/chat.model.dart';
-import 'package:beauty_connect_customer/src/screens/home/chats/chat_page.dart';
+import 'package:beauty_connect_customer/src/screens/chats/chat_page.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';

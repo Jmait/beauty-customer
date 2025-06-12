@@ -23,9 +23,13 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Beauty Connect',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         // colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
+        brightness: Brightness.light,
+        // Set the default background color to white
+        scaffoldBackgroundColor: Colors.white,
       ),
       home: const OnboardingPageOne(),
       onGenerateRoute: (settings) => generateRoute(settings),

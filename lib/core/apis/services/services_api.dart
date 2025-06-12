@@ -1,4 +1,5 @@
 import 'package:beauty_connect_customer/core/apis/services/services_api_absract.dart';
+import 'package:beauty_connect_customer/core/model/services/business_list.dart';
 import 'package:beauty_connect_customer/core/network/network_request.dart';
 import 'package:dio/dio.dart';
 
@@ -8,6 +9,16 @@ class ServicesApi implements ServicesAPiAbstract {
   Future getServiceByBusiness() {
     // TODO: implement getServiceByBusiness
     throw UnimplementedError();
+  }
+
+  Future getServiceForReviewOrComplain(String userId) async {
+    Response response = await _networkProvider.call(
+      '/appointments?page=1&limit=100&status=completed&userId=$userId',
+      RequestMethod.get,
+      true,
+    );
+    print(response);
+    return response;
   }
 
   @override
@@ -56,10 +67,19 @@ class ServicesApi implements ServicesAPiAbstract {
     return response;
   }
 
+  Future cancelBooking(String bookingId) async {
+    Response response = await _networkProvider.call(
+      '/booking/$bookingId',
+      RequestMethod.delete,
+      true,
+    );
+    return response;
+  }
+
   Future getBusinessServiceByCategory(
       String? businessId, String? serviceCategoryId) async {
     Response response = await _networkProvider.call(
-      '/service/$businessId?page=1&limit=10&serviceCategoryId=$serviceCategoryId',
+      '/service/?businessId=$businessId&page=1&limit=10&serviceCategoryId=$serviceCategoryId',
       RequestMethod.get,
       true,
     );
@@ -67,6 +87,7 @@ class ServicesApi implements ServicesAPiAbstract {
   }
 
   Future getBusinessDetails(String? businessId) async {
+    print(businessId);
     Response response = await _networkProvider.call(
       '/business/$businessId',
       RequestMethod.get,
@@ -81,12 +102,48 @@ class ServicesApi implements ServicesAPiAbstract {
     throw UnimplementedError();
   }
 
-  Future searchBusiness(String categoryId, String place) async {
+  Future searchBusiness(SearchParams params) async {
+    List<String?> categories = [params.categoryId];
     Response response = await _networkProvider.call(
-      '/business?page=1&limit=10&place=$place',
+      '/business?page=1&limit=100&search=${params.searchTerms}&similarByCategories=$categories',
       RequestMethod.get,
       true,
     );
+
     return response;
+  }
+
+  Future writeReview(ReviewBodyJson body) async {
+    Response response = await _networkProvider.call(
+      '/review',
+      RequestMethod.post,
+      data: body.toJson(),
+      true,
+    );
+
+    return response;
+  }
+}
+
+class ReviewBodyJson {
+  String? appointmentId;
+  String? type;
+  String? message;
+  double rate;
+  ReviewBodyJson(
+    this.appointmentId,
+    this.type,
+    this.message,
+    this.rate,
+  );
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['appointmentId'] = appointmentId;
+    data['message'] = message;
+    data['type'] = type;
+    if (type == 'FEEDBACK') {
+      data['rate'] = rate;
+    }
+    return data;
   }
 }

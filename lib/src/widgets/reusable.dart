@@ -1,4 +1,5 @@
 import 'package:beauty_connect_customer/constants/styles.dart';
+import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
@@ -197,12 +198,14 @@ class ReviewsCard extends StatelessWidget {
     this.lastName,
     this.datePosted,
     this.ratings = 1,
+    this.image,
   });
   final String? message;
   final String? firstName;
   final String? lastName;
   final double ratings;
   final String? datePosted;
+  final String? image;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -211,10 +214,10 @@ class ReviewsCard extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(
+            ProfileImage(
               height: 66,
               width: 66,
-              child: CircleAvatar(),
+              imageUrl: image,
             ),
             const SizedBox(
               width: 16.0,
@@ -242,13 +245,13 @@ class ReviewsCard extends StatelessWidget {
         ),
         RatingBar.builder(
           initialRating: ratings,
-          minRating: 1,
+          minRating: ratings,
           itemSize: 16,
           direction: Axis.horizontal,
           allowHalfRating: true,
           itemCount: 5,
           itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
-          itemBuilder: (context, _) => Icon(
+          itemBuilder: (context, _) => const Icon(
             Icons.star,
             color: Colors.amber,
           ),

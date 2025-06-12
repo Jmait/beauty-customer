@@ -9,6 +9,7 @@ import 'package:beauty_connect_customer/core/model/services/business_details.dar
 import 'package:beauty_connect_customer/core/model/services/business_list.dart';
 import 'package:beauty_connect_customer/core/model/services/categories.dart';
 import 'package:beauty_connect_customer/core/model/services/saved_card.dart';
+import 'package:beauty_connect_customer/core/model/services/search_result.dart';
 import 'package:beauty_connect_customer/core/model/services/timeSlot.dart';
 import 'package:beauty_connect_customer/core/network/network_error.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/app_state.dart';
@@ -20,11 +21,13 @@ class ServiceApiVm extends BaseModel implements ServicesAPiAbstract {
   final ServicesApi _api = ServicesApi();
   List<ServiceCategoryApiData>? _serviceCategoryData = [];
   List<Businesses>? _businessListing = [];
+  List<SearchData>? _searchSata = [];
   List<Businesses>? _sponsoredBusiness = [];
   List<String>? _availableTime = [];
   List<String>? get availableTime => _availableTime;
   List<Businesses>? get sponsored => _sponsoredBusiness;
   List<Businesses>? get businessListing => _businessListing;
+  List<SearchData>? get searchResult => _searchSata;
   List<ServiceCategoryApiData>? get serviceCategoryData => _serviceCategoryData;
   String? serviceCategoryTitle;
   String? serviceCategoryImage;
@@ -87,16 +90,19 @@ class ServiceApiVm extends BaseModel implements ServicesAPiAbstract {
     }
   }
 
-  Future searchBusiness() async {
+  Future searchBusiness(SearchParams params) async {
     try {
       setBusy(true);
-      Response response = await _api.searchBusiness('', '');
-      BusinessListingModel model = BusinessListingModel.fromJson(response.data);
-      _businessListing = model.data!.list;
+      Response response = await _api.searchBusiness(params);
+      SearchResultModel model = SearchResultModel.fromJson(response.data);
+      _searchSata = model.data!.list;
+
       setBusy(false);
+
       return response;
     } catch (e) {
       setBusy(false);
+      print(e);
     }
   }
 
@@ -135,6 +141,50 @@ class ServiceApiVm extends BaseModel implements ServicesAPiAbstract {
     } catch (e) {
       setBusy(false);
       print(e);
+    }
+  }
+
+  Future<ApiResponse> submitComplaint(ReviewBodyJson body) async {
+    try {
+      setBusy(true);
+      await _api.writeReview(body);
+      setBusy(false);
+      return ApiResponse(
+        message: 'Your feedback has been posted',
+        statusCode: 0,
+        isSuccess: true,
+      );
+    } catch (e) {
+      setBusy(false);
+      print(e);
+      return ApiResponse(
+        message: 'Something went wrong',
+        statusCode: 0,
+        isSuccess: true,
+      );
+    }
+  }
+
+  Future<ApiResponse> writeReview(ReviewBodyJson body) async {
+    try {
+      setBusy(true);
+      await _api.writeReview(body);
+      print('here');
+      print(body.toJson());
+      setBusy(false);
+      return ApiResponse(
+        message: 'Your feedback has been posted',
+        statusCode: 0,
+        isSuccess: true,
+      );
+    } catch (e) {
+      setBusy(false);
+      print('c is $e');
+      return ApiResponse(
+        message: e.toString(),
+        statusCode: 0,
+        isSuccess: false,
+      );
     }
   }
 }
@@ -178,7 +228,6 @@ class BusinessDetailsVm extends BaseModel {
     try {
       setBusy(true);
       Response response = await _api.getBusinessDetails(businessId);
-      // print(response.data);
       BusinessDetailsModel model = BusinessDetailsModel.fromJson(response.data);
       _businessDetails = model;
       _businessAddress = model.data?.address1;
@@ -231,6 +280,7 @@ class BusinessServiceByCategoryVm extends BaseModel {
       _services = model.data!.list;
       setBusy(false);
     } catch (e) {
+      print(e);
       setBusy(false);
     }
   }
@@ -243,7 +293,6 @@ class SimilarBusinessVm extends BaseModel {
   Future getAllBusiness(Map<String, bool>? param, bool sponsored,
       List<String?> similarStores) async {
     try {
-      print('calling me');
       setBusy(true);
       Response response =
           await _api.getAllBusiness(param, sponsored, similarStores);
@@ -263,22 +312,99 @@ class ReviewVm extends BaseModel {
   final ReviewApi _api = ReviewApi();
   List<ReviewList>? _reviews = [];
   List<ReviewList>? get reviews => _reviews;
+  int _emojiIndex = -1;
+  int get emojiIndex => _emojiIndex;
+  String selectedFeedbackTypeDisplay = 'REPORT BUG';
+  String selectedFeedbackTypeValue = 'REPORT_BUG';
 
-  Future getBusinessReviews(String id) async {
+  final Map<String, String> _feedbackTypes = {
+    'REPORT BUG': 'REPORT_BUG',
+    'COMPLAINT': 'COMPLAINT',
+    'IMPROVEMENT': 'IMPROVEMENT',
+  };
+  setSelectedFeedbackTypeDisplay(String newDisplayText) {
+    selectedFeedbackTypeDisplay = newDisplayText;
+    selectedFeedbackTypeValue = _feedbackTypes[newDisplayText]!;
+    notifyListeners();
+  }
+
+  Map<String, String> get feedbackTypes => _feedbackTypes;
+
+  void selectedEmoji(int v) {
+    _emojiIndex = v;
+    notifyListeners();
+  }
+
+  Future<ApiResponse> getMyReviews(String id) async {
     try {
       setBusy(true);
-      Response response = await _api.getBusinessReviews(id);
-      ReviewModel model = ReviewModel.fromJson(response.data);
+      Response? response = await _api.getMyReviews(id);
+      ReviewModel model = ReviewModel.fromJson(response?.data);
       _reviews = model.data?.list;
       print(response);
+
       setBusy(false);
+      return ApiResponse(
+        message: 'Reviews available',
+        data: _reviews,
+        statusCode: 0,
+        isSuccess: true,
+      );
+    } catch (e) {
+      print(e);
+      setBusy(false);
+      return ApiResponse(
+        message: e.toString(),
+        data: _reviews,
+        statusCode: 1,
+        isSuccess: false,
+      );
+    }
+  }
+
+  Future<ApiResponse> sendFeedBack(
+      String? type, int rate, String? message) async {
+    try {
+      setBusy(true);
+      await _api.sendFeedback(type, rate, message);
+      setBusy(false);
+      return ApiResponse(
+        message: 'We have received your feedback',
+        isSuccess: true,
+        statusCode: 0,
+      );
     } catch (e) {
       setBusy(false);
-      print(e);
+      return ApiResponse(
+          message: e.toString(), isSuccess: false, statusCode: 1);
     }
+  }
 
-    Future writeReviews() async {
-      try {} catch (e) {}
+  Future<ApiResponse> getBusinessReviews(String id) async {
+    try {
+      print(id);
+      setBusy(true);
+      Response? response = await _api.getBusinessReviews(id);
+      ReviewModel model = ReviewModel.fromJson(response?.data);
+      _reviews = model.data?.list;
+      print(response);
+
+      setBusy(false);
+      return ApiResponse(
+        message: 'Reviews available',
+        data: _reviews,
+        statusCode: 0,
+        isSuccess: true,
+      );
+    } catch (e) {
+      print(e);
+      setBusy(false);
+      return ApiResponse(
+        message: e.toString(),
+        data: _reviews,
+        statusCode: 1,
+        isSuccess: false,
+      );
     }
   }
 }

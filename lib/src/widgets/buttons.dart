@@ -40,6 +40,8 @@ class SecondaryButton extends StatelessWidget {
       required this.label,
       required this.onPressed,
       this.borderColor,
+      this.height,
+      this.width,
       this.textColor,
       this.iconVisible = false,
       this.assetName});
@@ -49,13 +51,15 @@ class SecondaryButton extends StatelessWidget {
   final bool iconVisible;
   final Color? borderColor;
   final Color? textColor;
+  final double? width;
+  final double? height;
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onPressed,
       child: Container(
-        width: 396,
-        height: 56,
+        width: width ?? 396,
+        height: height ?? 56,
         padding: EdgeInsets.only(top: 12, bottom: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -3,7 +3,9 @@ import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
 import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
+import 'package:beauty_connect_customer/src/screens/activity/appointment_details.dart';
 import 'package:beauty_connect_customer/src/screens/home/home.dart';
+import 'package:beauty_connect_customer/src/screens/profile/main_profile.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 
 import 'package:flutter/material.dart';
@@ -28,6 +30,12 @@ class _AppointmentPageState extends State<AppointmentPage> {
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
@@ -37,36 +45,13 @@ class _AppointmentPageState extends State<AppointmentPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pushNamed(context, RouteNames.myProfile);
-                  },
-                  child: globalImageUrl != null
-                      ? Align(
-                          alignment: AlignmentDirectional.topEnd,
-                          child: ProfileImage(
-                            imageUrl: globalImageUrl,
-                          ),
-                        )
-                      : SvgPicture.asset(
-                          SvgIcons.profileCircle,
-                        ),
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                  'Appointments',
-                  style: GlobalStyles.h25.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
+                AppCustomHeader(),
                 const SizedBox(
                   height: 32,
                 ),
                 Container(
-                  height: 72,
-                  width: 450,
+                  height: 55,
+                  width: 396,
                   // padding: EdgeInsets.only(left: 2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(40),
@@ -78,12 +63,12 @@ class _AppointmentPageState extends State<AppointmentPage> {
                       AppointmentStatusSwipe(
                         statusText: 'Upcoming',
                         onTap: () {
-                          aVm.setCurrentPage(0);
                           _controller.animateToPage(
                             0,
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
                           );
+                          aVm.setCurrentPage(0);
                         },
                         isCurrent: aVm.currentPage == 0 ? true : false,
                       ),
@@ -122,7 +107,9 @@ class _AppointmentPageState extends State<AppointmentPage> {
                 Expanded(
                   child: PageView(
                     controller: _controller,
+                    padEnds: false,
                     onPageChanged: (v) {
+                      print(aVm.currentPage);
                       aVm.setCurrentPage(v);
                     },
                     children: [
@@ -137,6 +124,45 @@ class _AppointmentPageState extends State<AppointmentPage> {
           );
         }),
       ),
+    );
+  }
+}
+
+class AppCustomHeader extends StatelessWidget {
+  const AppCustomHeader({
+    super.key,
+    this.title,
+    this.image,
+  });
+  final String? title;
+  final String? image;
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          title ?? 'Appointments',
+          style: GlobalStyles.h16.copyWith(
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        const Expanded(
+          child: SizedBox(),
+        ),
+        GestureDetector(
+          onTap: () {
+            Navigator.pushNamed(context, RouteNames.myProfile);
+          },
+          child: globalImageUrl != null && globalImageUrl!.isNotEmpty
+              ? Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: ProfileImage(
+                    imageUrl: globalImageUrl ?? image,
+                  ),
+                )
+              : LoggedInUserImagePlaceholder(),
+        ),
+      ],
     );
   }
 }
@@ -296,6 +322,7 @@ class AppointmentEmptyStateCard extends StatelessWidget {
         Center(
           child: SvgPicture.asset(
             SvgIcons.comingSoon,
+            height: 150,
           ),
         ),
         Text(
@@ -355,7 +382,7 @@ Widget userAppointments(String status) {
             final activity = model.activitiesList?[i];
             String dateString = '${activity?.startTime}';
             DateTime dateTime = DateTime.parse(dateString);
-
+            // print()
             String dayName = DateFormat('dd').format(dateTime);
             String month = DateFormat('MMMM').format(dateTime);
             String time = DateFormat('h:mm a').format(dateTime);
@@ -371,6 +398,20 @@ Widget userAppointments(String status) {
                   Navigator.pushNamed(
                     context,
                     RouteNames.appointmentDetails,
+                    arguments: BookedAppointMentDetails(
+                      bookingId: activity?.id,
+                      date: activity?.startTime,
+                      businessName: activity?.business!.name,
+                      address: activity?.business!.address1,
+                      status: activity?.status,
+                      serviceName: activity?.service?.name,
+                      price: activity?.service?.price.toString(),
+                      businessImage: activity?.business!.imagePath![0],
+                      lat: double.parse(
+                          '${activity?.business!.location1?.coordinates![0] ?? 0}'),
+                      lng: double.parse(
+                          '${activity?.business!.location1?.coordinates![1] ?? 0}'),
+                    ),
                   );
                 },
                 status: '${activity?.status}',

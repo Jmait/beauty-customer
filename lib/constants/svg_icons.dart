@@ -31,8 +31,15 @@ class SvgIcons {
   static String sms = 'assets/icons/sms.svg';
   static String star = 'assets/icons/star.svg';
   static String passwordCheck = 'assets/icons/password-check.svg';
+  static String bad = 'assets/icons/bad.svg';
+  static String badColored = 'assets/icons/badColored.svg';
+  static String goodColored = 'assets/icons/goodColored.svg';
+  static String good = 'assets/icons/good.svg';
+  static String neutralColored = 'assets/icons/neutralColored.svg';
+  static String neutral = 'assets/icons/neutral.svg';
   static String trash = 'assets/icons/trash.svg';
   static String trashWhite = 'assets/icons/trashWhite.svg';
+  static String searchNotFound = 'assets/icons/searchnotfound.svg';
   static String trashGrey = 'assets/icons/trashgrey.svg';
   static String close = 'assets/icons/close.svg';
   static String noRating = 'assets/icons/no-rating.svg';

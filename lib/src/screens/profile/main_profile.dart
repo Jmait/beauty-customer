@@ -1,6 +1,7 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
+import 'package:beauty_connect_customer/core/network/storage.dart';
 import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
 import 'package:beauty_connect_customer/src/screens/auth/login/login_page.dart';
@@ -144,6 +145,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     ProfileMoreCard(
                       onTap: () {
+                        DeletefromStorage.delete('accessToken');
                         Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(
@@ -175,18 +177,14 @@ class LoggedInUserImagePlaceholder extends StatelessWidget {
       height: 46,
       width: 46,
       child: Center(
-        child: imageUrl != null
-            ? ProfileImage(
-                imageUrl: globalImageUrl,
-              )
-            : Text(
-                'DO',
-                style: GlobalStyles.pSize20.copyWith(
-                  fontSize: 18,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+        child: Text(
+          '${userInitials}',
+          style: GlobalStyles.pSize20.copyWith(
+            fontSize: 18,
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       decoration: BoxDecoration(
         gradient: GlobalStyles.primaryLinearGradientColor,

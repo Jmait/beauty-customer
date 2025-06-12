@@ -178,10 +178,10 @@ class Business {
     imagePath = json['imagePath'];
     websiteUrl = json['websiteUrl'];
     serviceCategoryIds = json['serviceCategoryIds'].cast<String>();
-    address1 = json['address1'];
-    address2 = json['address2'];
-    location1 = json['location1'] != null
-        ? new Location1.fromJson(json['location1'])
+    address1 = json['address'];
+    address2 = json['address'];
+    location1 = json['location'] != null
+        ? new Location1.fromJson(json['location'])
         : null;
     // location2 = json['location2'];
     if (json['availability'] != null) {

@@ -2,7 +2,7 @@ import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
 import 'package:beauty_connect_customer/core/viewModels/page_navigation_vm.dart';
 import 'package:beauty_connect_customer/src/screens/activity/appointment.dart';
-import 'package:beauty_connect_customer/src/screens/home/chats/contacts.dart';
+import 'package:beauty_connect_customer/src/screens/chats/contacts.dart';
 import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:beauty_connect_customer/src/screens/search/search_page.dart';
 import 'package:flutter/material.dart';

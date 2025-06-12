@@ -53,15 +53,27 @@ class OutgoingAndIncomingMessageVm extends BaseModel {
       ChatData(
         id: '',
         message: body.message,
-        sender: Sender(id: body.senderId),
+        sender: body.senderId,
       ),
     );
     notifyListeners();
   }
 
-  void incomingMessage() {
-    try {} catch (e) {}
+   void incomingMessage() {
+    print('incoming message');
+    try {
+      socket.on('receivedMessage', (data) {
+        IncomingChat chat = IncomingChat.fromJson(data);
+        _chats!.add(ChatData(
+          message: chat.chat?.message,
+          sender: chat.chat?.sender,
+        ));
+        // print(data);
+        notifyListeners();
+      });
+    } catch (e) {}
   }
+
 }
 
 class ChatViewModel extends BaseModel {
@@ -94,7 +106,8 @@ class ChatViewModel extends BaseModel {
   Future getChats() async {
     try {
       setBusy(true);
-      Response response = await _aPi.getChats(1, 10);
+      Response response = await _aPi.getChats(1, 100);
+      print(response);
       ChatContactCardModel model = ChatContactCardModel.fromJson(response.data);
 
       _contactList = model.data!.list;

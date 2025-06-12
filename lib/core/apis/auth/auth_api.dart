@@ -1,6 +1,7 @@
 import 'package:beauty_connect_customer/core/apis/auth/auth_api_absract.dart';
 import 'package:beauty_connect_customer/core/model/auth/auth_model.dart';
 import 'package:beauty_connect_customer/core/network/network_request.dart';
+import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:dio/dio.dart';
 
 class AuthApis implements AuthApiAbsctract {
@@ -113,7 +114,7 @@ class AuthApis implements AuthApiAbsctract {
   @override
   Future userActivities(String status) async {
     Response response = await _networkProvider.call(
-      '/user/activities?page=1&limit=100&status=$status',
+      '/booking?page=1&limit=100&status=$status&userId=$globalUserId',
       RequestMethod.get,
       true,
     );

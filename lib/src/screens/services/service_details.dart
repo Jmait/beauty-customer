@@ -1,7 +1,6 @@
 import 'package:beauty_connect_customer/constants/route_names.dart';
 import 'package:beauty_connect_customer/constants/styles.dart';
 import 'package:beauty_connect_customer/constants/svg_icons.dart';
-import 'package:beauty_connect_customer/core/model/auth/activies.model.dart';
 import 'package:beauty_connect_customer/core/model/services/business_details.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
 import 'package:beauty_connect_customer/core/viewModels/services_vm/service_api_vm.dart';
@@ -26,15 +25,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage>
     with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
-    //TODO: Work on color selection
-    //TODO: Make number of service work
-    //TODO: Get direction should open map
-
-    // int _current = 0;
-    // final CarouselController _controller = CarouselController();
     List<String> servicesCategoryIds = [];
     List<ServicesOrderJson> servicesOrdered = [];
-    int numberOfServicesAvailable = 0;
     return SafeArea(
       child: Scaffold(
         body: BaseViewModel<BusinessDetailsVm>(onModelReady: (model) {
@@ -49,15 +41,18 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage>
             );
           }
           if (model.businessDetails == null && model.isBusy == false) {
+            // WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+            //   ScaffoldMessenger.of(context).showSnackBar(
+            //     SnackBar(
+            //       backgroundColor: Colors.red,
+            //       content: Text(
+            //         'Internal server error',
+            //         style: GlobalStyles.pSize12,
+            //       ),
+            //     ),
+            //   );
+            // });
             Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Seems you have poor connection',
-                  style: GlobalStyles.pSize12,
-                ),
-              ),
-            );
           }
           final String openingTime = DateFormat.jm().format(
               DateTime.parse(model.openingTime ?? '2024-07-14T13:06:47.842Z'));
@@ -395,29 +390,35 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage>
                       return Column(
                         children: [
                           Column(
-                              children: List.generate(
-                            model.reviews!.length,
-                            (i) => Padding(
-                              padding: const EdgeInsets.only(
-                                  left: 16.0, bottom: 48.0),
-                              child: ReviewsCard(
-                                ratings:
-                                    double.parse('${model.reviews?[i].rate}'),
-                                datePosted: DateFormat('d MMM yyyy hh:mma')
-                                    .format(DateTime.parse(
-                                        '${model.reviews?[i].createdAt}')),
-                                message: model.reviews?[i].message,
-                                firstName: model.reviews?[i].user?.firstName,
-                                lastName: model.reviews?[i].user?.lastName,
+                            children: List.generate(
+                              model.reviews!.length,
+                              (i) => Padding(
+                                padding: const EdgeInsets.only(
+                                    left: 16.0, bottom: 48.0),
+                                child: ReviewsCard(
+                                  ratings:
+                                      double.parse('${model.reviews?[i].rate}'),
+                                  datePosted: DateFormat('d MMM yyyy hh:mma')
+                                      .format(DateTime.parse(
+                                          '${model.reviews?[i].createdAt}')),
+                                  message: model.reviews?[i].message,
+                                  firstName: model
+                                      .reviews?[i].appointment?.user?.firstName,
+                                  image: model
+                                      .reviews?[i].appointment?.user?.image,
+                                  lastName: model
+                                      .reviews?[i].appointment?.user?.lastName,
+                                ),
                               ),
-                            ),
-                          )),
+                            ).take(7).toList(),
+                          ),
                           SecondaryButton(
                               label: 'View All',
                               onPressed: () {
                                 Navigator.pushNamed(
                                   context,
                                   RouteNames.serviceReviewsPage,
+                                  arguments: widget.businessId,
                                 );
                               }),
                         ],

@@ -120,8 +120,8 @@ class Businesses {
     imagePath = json['imagePath'];
     websiteUrl = json['websiteUrl'];
     serviceCategoryIds = json['serviceCategoryIds'].cast<String>();
-    address1 = json['address1'];
-    address2 = json['address2'];
+    address1 = json['address'];
+    address2 = json['address'];
     location1 = json['location1'] != null
         ? new Location1.fromJson(json['location1'])
         : null;
@@ -216,4 +216,15 @@ class Availability {
     data['openingTime'] = this.openingTime;
     return data;
   }
+}
+
+class SearchParams {
+  String? searchTerms;
+  String? place;
+  String? categoryId;
+  SearchParams({
+    this.place,
+    this.searchTerms,
+    this.categoryId,
+  });
 }

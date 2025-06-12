@@ -5,6 +5,7 @@ import 'package:beauty_connect_customer/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/chat_vm/chat.model.dart';
 import 'package:beauty_connect_customer/core/viewModels/chat_vm/chat_vm.dart';
 import 'package:beauty_connect_customer/core/viewModels/provider_arch/base_view.dart';
+import 'package:beauty_connect_customer/src/screens/activity/appointment.dart';
 import 'package:beauty_connect_customer/src/screens/home/home.dart';
 import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:flutter/cupertino.dart';
@@ -24,26 +25,8 @@ class ChatContactPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pushNamed(context, RouteNames.myProfile);
-                    //if user not authenticated take them to login
-                  },
-                  child: Align(
-                    alignment: AlignmentDirectional.topEnd,
-                    child: ProfileImage(
-                      imageUrl: globalImageUrl,
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                  'Chat',
-                  style: GlobalStyles.h25.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
+                const AppCustomHeader(
+                  title: 'Chats',
                 ),
                 const SizedBox(
                   height: 60,
@@ -77,25 +60,24 @@ class ChatContactPage extends StatelessWidget {
                             itemBuilder: (context, index) {
                               return GestureDetector(
                                 onTap: () {
-                                  print(
-                                      'my id is ${model.contactList?[index].user2?.id}');
                                   Navigator.pushNamed(
                                     context,
                                     RouteNames.chatPage,
                                     arguments: ChatPageNavigationData(
-                                      receiverId:
-                                          model.contactList?[index].user2?.id,
+                                      receiverId: model
+                                          .contactList?[index].business?.id,
                                       senderId:
-                                          model.contactList?[index].user1?.id,
+                                          model.contactList?[index].user?.id,
                                       receiverName:
-                                          '${model.contactList?[index].user2?.lastName} ${model.contactList?[index].user2?.firstName}',
+                                          '${model.contactList?[index].business?.name}',
                                     ),
                                   );
                                 },
                                 child: ContactsCard(
-                                  image: model.contactList?[index].user2?.image,
+                                  image: model.contactList?[index].business
+                                      ?.imagePath?[0],
                                   name:
-                                      '${model.contactList?[index].user2?.lastName} ${model.contactList?[index].user2?.firstName}',
+                                      '${model.contactList?[index].business?.name}',
                                   message: model.contactList?[index].message,
                                 ),
                               );

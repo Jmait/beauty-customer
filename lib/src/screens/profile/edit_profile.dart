@@ -86,6 +86,7 @@ class EditProfilePage extends StatelessWidget {
                 ),
                 PrimaryFormWithLabel(
                   label: 'Email address',
+                  readOnly: true,
                   controller: emailController,
                   onChanged: (v) {},
                 ),

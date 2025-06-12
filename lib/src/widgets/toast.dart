@@ -19,7 +19,7 @@ class ToastUtil {
       double top = 0,
       double left = 0}) {
     init(context);
-
+    print('error is $isError');
     Widget toast = Container(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
       decoration: BoxDecoration(
@@ -62,5 +62,19 @@ class ToastUtil {
         toastDuration: duration,
       );
     }
+  }
+}
+
+class SnackbarToast {
+  static void showSnackbar(BuildContext context, String message,
+      {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: GlobalStyles.pSize12,
+        ),
+      ),
+    );
   }
 }
