@@ -45,10 +45,12 @@ class ServiceApiVm extends BaseModel implements ServicesAPiAbstract {
         currentDate: '${currentDate}Z',
         serviceId: serviceId,
       );
+      print(response);
       TimeSlotModel model = TimeSlotModel.fromJson(response.data);
       _availableTime = model.data;
       setBusy(false);
     } catch (e) {
+      print(e);
       _availableTime = [];
       setBusy(false);
     }
@@ -112,7 +114,9 @@ class ServiceApiVm extends BaseModel implements ServicesAPiAbstract {
       Response response = await _api.getAllBusiness(null, true, []);
       BusinessListingModel model = BusinessListingModel.fromJson(response.data);
       setBusy(false);
-      _sponsoredBusiness = model.data!.list;
+      _sponsoredBusiness =  model.data!.list
+    !.where((e) =>e.imagePath!=null&& e.imagePath!.isNotEmpty && e.imagePath!.first != null)
+    .toList();
       return response;
     } catch (e) {
       setBusy(false);
@@ -133,9 +137,12 @@ class ServiceApiVm extends BaseModel implements ServicesAPiAbstract {
       setBusy(true);
       Response response =
           await _api.getAllBusiness(param, sponsored, similarStores);
+         
       setBusy(false);
       BusinessListingModel model = BusinessListingModel.fromJson(response.data);
-      _businessListing = model.data!.list;
+     _businessListing = model.data!.list
+    !.where((e) =>e.imagePath!=null&& e.imagePath!.isNotEmpty && e.imagePath!.first != null)
+    .toList();
       // print(response.data);
       return response;
     } catch (e) {
@@ -226,6 +233,7 @@ class BusinessDetailsVm extends BaseModel {
 
   Future getBusinessDetails(String? businessId) async {
     try {
+      print('a call reach me');
       setBusy(true);
       Response response = await _api.getBusinessDetails(businessId);
       BusinessDetailsModel model = BusinessDetailsModel.fromJson(response.data);
@@ -237,7 +245,7 @@ class BusinessDetailsVm extends BaseModel {
       _totalBookings = model.data?.bookingCount;
       // _availability = model.data?.availability;
       _openingTime = model.data?.availability?[0].openingTime;
-      print(model.data?.availability?[0]);
+      print(model.data?.availability?[0].closingTime);
       _closingTime = model.data?.availability?[0].closingTime;
       setBusy(false);
     } catch (e) {
@@ -298,7 +306,10 @@ class SimilarBusinessVm extends BaseModel {
           await _api.getAllBusiness(param, sponsored, similarStores);
       setBusy(false);
       BusinessListingModel model = BusinessListingModel.fromJson(response.data);
-      _businessListing = model.data!.list;
+      _businessListing = _businessListing = model.data!.list!
+    .where((e) => e.imagePath!.isNotEmpty && e.imagePath!.first != null)
+    .toList();
+;
 
       return response;
     } catch (e) {

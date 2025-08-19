@@ -52,7 +52,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage>
             //     ),
             //   );
             // });
-            Navigator.pop(context);
+            // Navigator.pop(context);
           }
           final String openingTime = DateFormat.jm().format(
               DateTime.parse(model.openingTime ?? '2024-07-14T13:06:47.842Z'));
@@ -445,6 +445,9 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage>
                         sM.getAllBusiness(null, false, servicesCategoryIds);
                       });
                     }, builder: (context, model, child) {
+                      if (model.businessListing!.isEmpty) {
+                        return Center(child: Text('No smilar stores', style: GlobalStyles.pSize14,),);
+                      }
                       return Padding(
                         padding: const EdgeInsets.only(left: 16.0),
                         child: SizedBox(

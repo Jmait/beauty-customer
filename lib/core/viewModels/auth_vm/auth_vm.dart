@@ -41,8 +41,8 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   bool _notVisibleOne = true;
   bool get isVisibleOne => _notVisibleOne;
   bool get isVisibleTwo => _notVisibleTwo;
-  List<AwaitingReviewData>? _awaitingReviewData = [];
-  List<AwaitingReviewData>? get awaitingReview => _awaitingReviewData;
+  List? _awaitingReviewData = [];
+  List? get awaitingReview => _awaitingReviewData;
   @override
   Future emailExist() {
     // TODO: implement emailExist

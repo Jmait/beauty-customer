@@ -46,13 +46,18 @@ class PaymentApi implements PaymentApiAbsctract {
   static Future verifyPayment(String reference) async {
     final NetworkProvider networkProvider = NetworkProvider();
     print('$reference called');
-    Response response = await networkProvider.call(
+     try {
+        Response response = await networkProvider.call(
       '/payment/verify-payment',
       RequestMethod.post,
       data: {'reference': reference},
       true,
     );
-    print(response);
+     print(response);
     return response;
+     } catch (e) {
+      print(e); 
+     }
+   
   }
 }

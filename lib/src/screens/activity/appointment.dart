@@ -138,6 +138,12 @@ class AppCustomHeader extends StatelessWidget {
   final String? image;
   @override
   Widget build(BuildContext context) {
+    print('image2 $globalImageUrl');
+   bool _isValidImageUrl(String? url) {
+  if (url == null) return false;
+  final trimmed = url.trim();
+  return trimmed.isNotEmpty && trimmed != "null";
+}
     return Row(
       children: [
         Text(
@@ -150,22 +156,26 @@ class AppCustomHeader extends StatelessWidget {
           child: SizedBox(),
         ),
         GestureDetector(
-          onTap: () {
-            Navigator.pushNamed(context, RouteNames.myProfile);
-          },
-          child: globalImageUrl != null && globalImageUrl!.isNotEmpty
-              ? Align(
-                  alignment: AlignmentDirectional.topEnd,
-                  child: ProfileImage(
-                    imageUrl: globalImageUrl ?? image,
-                  ),
-                )
-              : LoggedInUserImagePlaceholder(),
-        ),
+  onTap: () {
+    Navigator.pushNamed(context, RouteNames.myProfile);
+  },
+  child: _isValidImageUrl(globalImageUrl)||_isValidImageUrl(image)
+      ? Align(
+          alignment: AlignmentDirectional.topEnd,
+          child: ProfileImage(
+            imageUrl: globalImageUrl ?? image ?? "",
+          ),
+        )
+      : const LoggedInUserImagePlaceholder(),
+
+
+),
+
       ],
     );
   }
 }
+
 
 class AppointmentStatusSwipe extends StatelessWidget {
   const AppointmentStatusSwipe(

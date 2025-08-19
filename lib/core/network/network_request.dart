@@ -54,7 +54,7 @@ class NetworkProvider {
       return response;
     } on DioException catch (error, stackTrace) {
       ApiError.fromDio(error);
-      // print(error.response);
+      print(error.response);
       var apiError = ApiError.fromDio(error);
       return Future.error(apiError, stackTrace);
     }

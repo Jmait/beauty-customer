@@ -18,6 +18,7 @@ import 'package:beauty_connect_customer/src/widgets/buttons.dart';
 import 'package:beauty_connect_customer/src/widgets/reusable.dart';
 import 'package:beauty_connect_customer/src/widgets/toast.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
@@ -260,7 +261,10 @@ class HomePage extends StatelessWidget {
                     ),
                   ),
                   BaseViewModel<ServiceApiVm>(
-                      onModelReady: (model) => model.getSponsoredBusiness(),
+                      onModelReady: (model) {
+                         model.getSponsoredBusiness();
+                         }
+                         ,
                       builder: (context, model, child) {
                         if (model.isBusy) {
                           return const Padding(
@@ -408,6 +412,91 @@ class HomePage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+class SafeSvgNetwork extends StatefulWidget {
+  final String url;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Widget placeholder;
+  final Widget errorWidget;
+
+   SafeSvgNetwork({
+    Key? key,
+    required this.url,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.placeholder = const CircularProgressIndicator(),
+    this.errorWidget = const Icon(Icons.error),
+  }) : super(key: key);
+
+  @override
+  State<SafeSvgNetwork> createState() => _SafeSvgNetworkState();
+}
+
+class _SafeSvgNetworkState extends State<SafeSvgNetwork> {
+  final Dio dio =  Dio();
+    late final Future<Widget> _svgFuture;
+  
+Future<Widget> _loadSvg() async {
+  // print(widget.url);
+    if (widget.url.isNotEmpty&&widget.url is String) {
+        try {
+    final response = await dio.get(widget.url);
+
+    if (response.statusCode == 200 && response.data is String) {
+      final svgString = response.data as String;
+       if (!svgString.trim().startsWith("<svg")) {
+        print("Response is not SVG");
+        return widget.errorWidget;
+      }
+
+      try {
+        // Try parsing just to validate
+        return SvgPicture.string(
+          svgString,
+          width: widget.width,
+          height: widget.height,
+          fit: widget.fit,
+        );
+      } catch (e) {
+        // Invalid SVG -> return fallback
+        // print("Invalid SVG: $e");
+        return widget.errorWidget;
+      }
+    } else {
+      return widget.errorWidget;
+    }
+  } catch (e) {
+    print("Error loading SVG: $e");
+    return widget.errorWidget;
+  }
+
+    }else{
+      return widget.errorWidget;
+    }
+}
+ @override
+  void initState() {
+    super.initState();
+    _svgFuture = _loadSvg(); 
+  }
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Widget>(
+      future: _svgFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return widget.placeholder;
+        } else if (snapshot.hasData) {
+          return snapshot.data!;
+        } else {
+          return widget.errorWidget;
+        }
+      },
     );
   }
 }
@@ -619,18 +708,28 @@ class ProfileImage extends StatelessWidget {
     this.height,
     this.width,
   });
+
   final String? imageUrl;
   final double? height;
   final double? width;
+
   @override
   Widget build(BuildContext context) {
+    if (imageUrl == null || imageUrl!.isEmpty) {
+      // fallback early
+      return LoggedInUserImagePlaceholder(
+    
+      );
+    }
+
     return ClipOval(
       child: CachedNetworkImage(
-        imageUrl: imageUrl.toString(),
+        imageUrl: imageUrl!,
         height: height ?? 32,
         width: width ?? 32,
         fit: BoxFit.cover,
-        errorWidget: (context, url, error) => LoggedInUserImagePlaceholder(),
+        errorWidget: (context, url, error) =>
+            LoggedInUserImagePlaceholder(),
       ),
     );
   }
@@ -726,11 +825,10 @@ class VendorServicesCategoryCard extends StatelessWidget {
               const Expanded(
                 child: SizedBox(),
               ),
-              SvgPicture.network(
-                '$svgIcons',
-                width: 40,
+               SafeSvgNetwork(
                 height: 40,
-              )
+                width: 40,
+                url: svgIcons!.toString(), errorWidget: Icon(Icons.error),)
             ],
           ),
         ),
@@ -758,6 +856,7 @@ class VendorListingCard extends StatelessWidget {
   final num? bookingCount;
   @override
   Widget build(BuildContext context) {
+    print('image $image');
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -778,21 +877,17 @@ class VendorListingCard extends StatelessWidget {
                   topLeft: Radius.circular(16.0),
                   topRight: Radius.circular(16),
                 ),
-                image: DecorationImage(
-                  fit: BoxFit.cover,
-                  image: CachedNetworkImageProvider(
-                    '$image',
-                  ),
-                ),
+               
               ),
-              child: CachedNetworkImage(
-                imageUrl: '$image',
-                placeholder: (context, url) =>
-                    const Center(child: CircularProgressIndicator()),
-                errorWidget: (context, url, error) =>
-                    const Center(child: Icon(Icons.error)),
-                fit: BoxFit.cover,
-              ),
+              child:CachedNetworkImage(
+                              imageUrl:
+                                  '$image',
+                              placeholder: (context, url) => const Center(
+                                  child: CircularProgressIndicator()),
+                              errorWidget: (context, url, error) =>
+                                  const Center(child: Icon(Icons.error)),
+                              fit: BoxFit.cover,
+                            ),
             ),
             const SizedBox(
               height: 21,
